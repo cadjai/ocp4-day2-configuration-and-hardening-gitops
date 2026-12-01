@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openshift-platform-operators
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - clusterName: prod-aws-01
+            clusterUrl: https://example.com
+            overlay: sts-infra-customcatalog
+            vars:
+              catalog_source: "cs-redhat-operator-index-mirror"
+              infra_toleration_key: "node-role.kubernetes.io/infra"
+              sts_arn_cert_manager: "arn:aws:iam::111122223333:role/prod-cert-manager"
+              sts_arn_external_secrets: "arn:aws:iam::111122223333:role/prod-eso"
+
+          - clusterName: dev-vsphere-01
+            clusterUrl: https://example.com
+            overlay: infra-only
+            vars:
+              catalog_source: "redhat-operators"
+              infra_toleration_key: "dedicated-infra"
+              sts_arn_cert_manager: ""
+              sts_arn_external_secrets: ""
+
+  template:
+    metadata:
+      name: '{{ .clusterName }}-operators'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com
+        targetRevision: main
+        path: 'overlays/{{ .overlay }}'
+        kustomize:
+          # Inject the dictionary directly into the ConfigMap before Kustomize replacements run
+          patches:
+            - target:
+                kind: ConfigMap
+                name: cluster-operator-vars
+              patch: |-
+                - op: replace
+                  path: /data
+                  value:
+                    catalog_source: "{{ .vars.catalog_source }}"
+                    infra_toleration_key: "{{ .vars.infra_toleration_key }}"
+                    sts_arn_cert_manager: "{{ .vars.sts_arn_cert_manager }}"
+                    sts_arn_external_secrets: "{{ .vars.sts_arn_external_secrets }}"
+      destination:
+        server: '{{ .clusterUrl }}'
+        namespace: openshift-operators
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+
