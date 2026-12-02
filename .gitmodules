@@ -1,3 +1,3 @@
 [submodule "operators"]
 	path = operators
-	url = https://github.com/redhat-cop/gitops-catalog.git
+	url = git@github.com:cadjai/gitops-catalog.git
