@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+patches:
+  - target:
+      kind: Subscription
+    patch: |-
+      apiVersion: ://coreos.com
+      kind: Subscription
+      metadata:
+        name: placeholder
+      spec:
+        config:
+          nodeSelector:
+            node-role.kubernetes.io/infra: ""
+          tolerations:
+            - key: infra 
+              value: PLACEHOLDER_VALUE
+              effect: NoSchedule
+            - key: infra 
+              value: PLACEHOLDER_VALUE
+              effect: NoExecute 
+
+replacements:
+  - source:
+      kind: ConfigMap
+      name: cluster-operator-vars
+      fieldPath: data.infra_toleration_value
+    targets:
+      - select:
+          kind: Subscription
+        fieldPaths:
+          - spec.config.tolerations.0.value
+          - spec.config.tolerations.1.value
+

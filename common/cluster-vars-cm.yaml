@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-operator-vars
+  annotations:
+    config.kubernetes.io/local-config: "true"
+data:
+  catalog_source: ""
+  infra_toleration_key: ""
+  aws_region: ""
+  sts_arn: ""
+
