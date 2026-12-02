@@ -11,54 +11,56 @@ spec:
         elements:
           - clusterName: prod-aws-01
             clusterUrl: https://example.com
-            overlay: sts-infra-customcatalog
+            overlaySuffix: "-sts-infra-customcatalog"
             vars:
               catalog_source: "cs-redhat-operator-index-mirror"
-              infra_toleration_key: "node-role.kubernetes.io/infra"
-              sts_arn_cert_manager: "arn:aws:iam::111122223333:role/prod-cert-manager"
-              sts_arn_external_secrets: "arn:aws:iam::111122223333:role/prod-eso"
+              infra_toleration_value: "reserved"
+              sts_arns:
+                odf: "arn:aws:iam::111122223333:role/prod-odf"
+                loki: "arn:aws:iam::111122223333:role/prod-loki"
 
           - clusterName: dev-vsphere-01
             clusterUrl: https://example.com
-            overlay: infra-only
+            overlaySuffix: "-infra-only"
             vars:
               catalog_source: "redhat-operators"
-              infra_toleration_key: "dedicated-infra"
-              sts_arn_cert_manager: ""
-              sts_arn_external_secrets: ""
+              infra_toleration_value: "reserved"
+              sts_arns:
+                  cert_manager: ""
+                  external_secrets: ""
     - list:
         elements:
-          - operatorName: acm
+          - operatorName: advanced-cluster-management 
             basePath: operators/advanced-cluster-management/operator/overlays/release-2.17
-          - operatorName: acs
+          - operatorName: advanced-cluster-security-operator 
             basePath: operators/advanced-cluster-security-operator/operator/overlays/stable
-          - operatorName: aap
+          - operatorName: ansible-automation-platform 
             basePath: operators/ansible-automation-platform/operator/overlays/stable-2.6
-          - operatorName: cert-manager 
+          - operatorName: openshift-cert-manager-operator 
             basePath: operators/openshift-cert-manager-operator/operator/overlays/stable-v1.20
-          - operatorName: coo 
+          - operatorName: cluster-observability-operator 
             basePath: operators/cluster-observability-operator/operator/overlays/stable
           - operatorName: compliance-operator
             basePath: operators/compliance-operator/operator/overlays/stable
           - operatorName: container-security-operator 
             basePath: operators/container-security-operator/overlays/stable-3.9
-          - operatorName: cmmo 
+          - operatorName: cost-management-operator 
             basePath: operators/cost-management-operator/base/operator
-          - operatorName: crunchy 
+          - operatorName: crunchy-postgres-operator 
             basePath: operators/crunchy-postgres-operator/operator/overlays/v5
           - operatorName: csi-driver-nfs 
             basePath: operators/csi-driver-nfs/overlays/default
-          - operatorName: devspaces 
+          - operatorName: openshift-dev-spaces 
             basePath: operators/openshift-dev-spaces/operator/overlays/stable
           - operatorName: eck-operator 
             basePath: operators/eck-operator/operator/overlays/stable
           - operatorName: elasticsearch-operator 
             basePath: operators/elasticsearch-operator/overlays/stable
-          - operatorName: fio 
+          - operatorName: file-integrity-operator 
             basePath: operators/file-integrity-operator/operator/overlays/stable
           - operatorName: gatekeeper-operator 
             basePath: operators/gatekeeper-operator/overlays/upstream
-          - operatorName: nvidia-gpu 
+          - operatorName: gpu-operator-certified 
             basePath: operators/gpu-operator-certified/operator/overlays/v26.7
           - operatorName: grafana-operator 
             basePath: operators/grafana-operator/overlays/aggregate
@@ -78,7 +80,7 @@ spec:
             basePath: operators/lvm-storage/operator/overlays/stable-4.22
           - operatorName: metallb-operator 
             basePath: operators/metallb-operator/operator/overlays/stable
-          - operatorName: mta 
+          - operatorName: migration-toolkit-apps 
             basePath: operators/migration-toolkit-apps/operator/overlays/stable
           - operatorName: nfd 
             basePath: operators/nfd/operator/overlays/stable
@@ -92,11 +94,11 @@ spec:
             basePath: operators/oauth/overlays/htpass-idp
           - operatorName: openshift-ai 
             basePath: operators/openshift-ai/operator/overlays/stable-3.5
-          - operatorName: oadp 
+          - operatorName: openshift-api-for-data-protection-operator 
             basePath: operators/openshift-api-for-data-protection-operator/overlays/stable
-          - operatorName: noobaa 
+          - operatorName: openshift-container-storage-noobaa 
             basePath: operators/openshift-container-storage-noobaa/overlays/default
-          - operatorName: ocs-operator 
+          - operatorName: openshift-container-storage-operator 
             basePath: operators/openshift-container-storage-operator/operator/overlays/stable-4.22
           - operatorName: openshift-custom-metrics-autoscaler 
             basePath: operators/openshift-custom-metrics-autoscaler/operator/overlays/stable
@@ -114,13 +116,13 @@ spec:
             basePath: operators/prometheus-operator/operator/overlays/beta
           - operatorName: redhat-build-of-kueue 
             basePath: operators/redhat-build-of-kueue/operator/overlays/stable-v1.4
-          - operatorName: otel 
+          - operatorName: redhat-build-of-opentelemetry 
             basePath: operators/redhat-build-of-opentelemetry/operator/overlays/stable
           - operatorName: redhat-developer-hub-operator 
             basePath: operators/redhat-developer-hub-operator/operator/overlays/fast
-          - operatorName: rhbk 
+          - operatorName: redhat-keycloak 
             basePath: operators/redhat-keycloak/operator/overlays/stable-v26.6
-          - operatorName: ossm3 
+          - operatorName: redhat-openshift-servicemesh-3 
             basePath: operators/redhat-openshift-servicemesh-3/operator/overlays/stable-3.4
           - operatorName: sealed-secrets-operator 
             basePath: operators/sealed-secrets-operator/operator/overlays/default
