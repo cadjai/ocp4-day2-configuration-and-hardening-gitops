@@ -165,9 +165,10 @@ spec:
                   path: /data
                   value:
                     catalog_source: "{{ .vars.catalog_source }}"
-                    infra_toleration_key: "{{ .vars.infra_toleration_key }}"
+                    infra_toleration_value: "{{ .vars.infra_toleration_value }}"
                     sts_arn: "{{ .vars.sts_arns_operatorName }}"
                     aws_region: "{{ .vars.sts_aws_region }}"
+                    operator_name: "{{ .vars.operator_name }}"
       destination:
         server: '{{ .clusterUrl }}'
         namespace: '{{ .namespace }}' 
