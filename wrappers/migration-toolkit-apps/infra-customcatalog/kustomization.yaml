@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../operators/migration-toolkit-apps/operator/overlays/stable
+  - ../../../common/cluster-vars-cm.yaml
+
+components:
+  - ../../../common/components/infra-nodes
+  - ../../../common/components/catalog

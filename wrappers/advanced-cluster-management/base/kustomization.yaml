@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../operators/advanced-cluster-management/operator/overlays/release-2.17
+  - ../../../common/cluster-vars-cm.yaml
