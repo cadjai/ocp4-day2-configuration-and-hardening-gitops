@@ -7,157 +7,158 @@ spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
   generators:
-    - list:
-        elements:
-          - clusterName: prod-aws-01
-            clusterUrl: https://example.com
-            overlaySuffix: "-sts-infra-customcatalog"
-            vars:
-              catalog_source: "cs-redhat-operator-index-mirror"
-              infra_toleration_value: "reserved"
-              sts_arns:
-                odf: "arn:aws:iam::111122223333:role/prod-odf"
-                loki: "arn:aws:iam::111122223333:role/prod-loki"
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - clusterName: prod-aws-01
+                  clusterUrl: https://example.com
+                  profile: sts-infra-customcatalog
+                  vars:
+                    catalog_source: "cs-redhat-operator-index-mirror"
+                    aws_region: "us-east-1"
+                    infra_toleration_value: "reserved"
+                    sts_arns:
+                      openshift-data-foundation-operator: "arn:aws:iam::111122223333:role/prod-odf"
+                      loki-operator: "arn:aws:iam::111122223333:role/prod-loki"
+                      openshift-cert-manager-operator: "arn:aws:iam::111122223333:role/prod-cert-manager"
 
-          - clusterName: dev-vsphere-01
-            clusterUrl: https://example.com
-            overlaySuffix: "-infra-only"
-            vars:
-              catalog_source: "redhat-operators"
-              infra_toleration_value: "reserved"
-              sts_arns:
-                  cert_manager: ""
-                  external_secrets: ""
-    - list:
-        elements:
-          - operatorName: advanced-cluster-management 
-            basePath: operators/advanced-cluster-management/operator/overlays/release-2.17
-          - operatorName: advanced-cluster-security-operator 
-            basePath: operators/advanced-cluster-security-operator/operator/overlays/stable
-          - operatorName: ansible-automation-platform 
-            basePath: operators/ansible-automation-platform/operator/overlays/stable-2.6
-          - operatorName: openshift-cert-manager-operator 
-            basePath: operators/openshift-cert-manager-operator/operator/overlays/stable-v1.20
-          - operatorName: cluster-observability-operator 
-            basePath: operators/cluster-observability-operator/operator/overlays/stable
-          - operatorName: compliance-operator
-            basePath: operators/compliance-operator/operator/overlays/stable
-          - operatorName: container-security-operator 
-            basePath: operators/container-security-operator/overlays/stable-3.9
-          - operatorName: cost-management-operator 
-            basePath: operators/cost-management-operator/base/operator
-          - operatorName: crunchy-postgres-operator 
-            basePath: operators/crunchy-postgres-operator/operator/overlays/v5
-          - operatorName: csi-driver-nfs 
-            basePath: operators/csi-driver-nfs/overlays/default
-          - operatorName: openshift-dev-spaces 
-            basePath: operators/openshift-dev-spaces/operator/overlays/stable
-          - operatorName: eck-operator 
-            basePath: operators/eck-operator/operator/overlays/stable
-          - operatorName: elasticsearch-operator 
-            basePath: operators/elasticsearch-operator/overlays/stable
-          - operatorName: file-integrity-operator 
-            basePath: operators/file-integrity-operator/operator/overlays/stable
-          - operatorName: gatekeeper-operator 
-            basePath: operators/gatekeeper-operator/overlays/upstream
-          - operatorName: gpu-operator-certified 
-            basePath: operators/gpu-operator-certified/operator/overlays/v26.7
-          - operatorName: grafana-operator 
-            basePath: operators/grafana-operator/overlays/aggregate
-          - operatorName: installplan-approver 
-            basePath: operators/installplan-approver/base
-          - operatorName: group-sync-operator 
-            basePath: operators/group-sync-operator/overlays/alpha
-          - operatorName: kube-descheduler-operator 
-            basePath: operators/kube-descheduler-operator/operator/overlays/stable
-          - operatorName: kyverno 
-            basePath: operators/kyverno/base
-          - operatorName: local-storage 
-            basePath: operators/local-storage/operator/overlays/stable
-          - operatorName: loki-operator 
-            basePath: operators/loki-operator/operator/overlays/stable-6.6
-          - operatorName: lvm-storage 
-            basePath: operators/lvm-storage/operator/overlays/stable-4.22
-          - operatorName: metallb-operator 
-            basePath: operators/metallb-operator/operator/overlays/stable
-          - operatorName: migration-toolkit-apps 
-            basePath: operators/migration-toolkit-apps/operator/overlays/stable
-          - operatorName: nfd 
-            basePath: operators/nfd/operator/overlays/stable
-          - operatorName: nmstate 
-            basePath: operators/nmstate/operator/overlays/stable
-          - operatorName: node-healthcheck-operator 
-            basePath: operators/node-healthcheck-operator/operator/overlays/stable
-          - operatorName: node-maintenance-operator 
-            basePath: operators/node-maintenance-operator/operator/overlays/stable
-          - operatorName: oauth 
-            basePath: operators/oauth/overlays/htpass-idp
-          - operatorName: openshift-ai 
-            basePath: operators/openshift-ai/operator/overlays/stable-3.5
-          - operatorName: openshift-api-for-data-protection-operator 
-            basePath: operators/openshift-api-for-data-protection-operator/overlays/stable
-          - operatorName: openshift-container-storage-noobaa 
-            basePath: operators/openshift-container-storage-noobaa/overlays/default
-          - operatorName: openshift-container-storage-operator 
-            basePath: operators/openshift-container-storage-operator/operator/overlays/stable-4.22
-          - operatorName: openshift-custom-metrics-autoscaler 
-            basePath: operators/openshift-custom-metrics-autoscaler/operator/overlays/stable
-          - operatorName: openshift-data-foundation-operator 
-            basePath: operators/openshift-data-foundation-operator/operator/overlays/stable-4.22
-          - operatorName: openshift-gitops-operator 
-            basePath: operators/openshift-gitops-operator/operator/overlays/latest
-          - operatorName: openshift-logging 
-            basePath: operators/openshift-logging/operator/overlays/stable-6.6
-          - operatorName: openshift-sriov-network-operator 
-            basePath: operators/openshift-sriov-network-operator/overlays/stable
-          - operatorName: openshift-vertical-pod-autoscaler-operator 
-            basePath: operators/openshift-vertical-pod-autoscaler-operator/operator/overlays/stable
-          - operatorName: prometheus-operator 
-            basePath: operators/prometheus-operator/operator/overlays/beta
-          - operatorName: redhat-build-of-kueue 
-            basePath: operators/redhat-build-of-kueue/operator/overlays/stable-v1.4
-          - operatorName: redhat-build-of-opentelemetry 
-            basePath: operators/redhat-build-of-opentelemetry/operator/overlays/stable
-          - operatorName: redhat-developer-hub-operator 
-            basePath: operators/redhat-developer-hub-operator/operator/overlays/fast
-          - operatorName: redhat-keycloak 
-            basePath: operators/redhat-keycloak/operator/overlays/stable-v26.6
-          - operatorName: redhat-openshift-servicemesh-3 
-            basePath: operators/redhat-openshift-servicemesh-3/operator/overlays/stable-3.4
-          - operatorName: sealed-secrets-operator 
-            basePath: operators/sealed-secrets-operator/operator/overlays/default
-          - operatorName: self-node-remediation-operator 
-            basePath: operators/self-node-remediation-operator/operator/overlays/stable
-          - operatorName: serverless-operator 
-            basePath: operators/serverless-operator/operator/overlays/stable
-          - operatorName: sonarqube8 
-            basePath: operators/sonarqube8/overlays/default
-          - operatorName: strimzi-kafka-operator 
-            basePath: operators/strimzi-kafka-operator/operator/overlays/stable
-          - operatorName: submariner-operator 
-            basePath: operators/submariner-operator/overlays/stable-0.24
-          - operatorName: tempo-operator 
-            basePath: operators/tempo-operator/operator/overlays/stable
-          - operatorName: topology-aware-lifecycle-manager-operator 
-            basePath: operators/topology-aware-lifecycle-manager-operator/overlays/stable
-          - operatorName: virtualization-operator 
-            basePath: operators/virtualization-operator/overlays/stable
-          - operatorName: web-terminal 
-            basePath: operators/web-terminal/operator/overlays/fast
-          - operatorName: zero-trust-workload-identity-manager 
-            basePath: operators/zero-trust-workload-identity-manager/operator/overlays/stable-v1
+                - clusterName: dev-vsphere-01
+                  clusterUrl: https://example.com
+                  profile: infra-only
+                  vars:
+                    catalog_source: "redhat-operators"
+                    infra_toleration_value: "reserved"
+                    sts_arns: {}
+          - list:
+              elements:
+                - operatorName: advanced-cluster-management 
+                  basePath: operators/advanced-cluster-management/operator/overlays/release-2.17
+                - operatorName: advanced-cluster-security-operator 
+                  basePath: operators/advanced-cluster-security-operator/operator/overlays/stable
+                - operatorName: ansible-automation-platform 
+                  basePath: operators/ansible-automation-platform/operator/overlays/stable-2.6
+                - operatorName: openshift-cert-manager-operator 
+                  basePath: operators/openshift-cert-manager-operator/operator/overlays/stable-v1.20
+                - operatorName: cluster-observability-operator 
+                  basePath: operators/cluster-observability-operator/operator/overlays/stable
+                - operatorName: compliance-operator
+                  basePath: operators/compliance-operator/operator/overlays/stable
+                - operatorName: container-security-operator 
+                  basePath: operators/container-security-operator/overlays/stable-3.9
+                - operatorName: cost-management-operator 
+                  basePath: operators/cost-management-operator/base/operator
+                - operatorName: crunchy-postgres-operator 
+                  basePath: operators/crunchy-postgres-operator/operator/overlays/v5
+                - operatorName: csi-driver-nfs 
+                  basePath: operators/csi-driver-nfs/overlays/default
+                - operatorName: openshift-dev-spaces 
+                  basePath: operators/openshift-dev-spaces/operator/overlays/stable
+                - operatorName: eck-operator 
+                  basePath: operators/eck-operator/operator/overlays/stable
+                - operatorName: elasticsearch-operator 
+                  basePath: operators/elasticsearch-operator/overlays/stable
+                - operatorName: file-integrity-operator 
+                  basePath: operators/file-integrity-operator/operator/overlays/stable
+                - operatorName: gatekeeper-operator 
+                  basePath: operators/gatekeeper-operator/overlays/upstream
+                - operatorName: gpu-operator-certified 
+                  basePath: operators/gpu-operator-certified/operator/overlays/v26.7
+                - operatorName: grafana-operator 
+                  basePath: operators/grafana-operator/overlays/aggregate
+                - operatorName: installplan-approver 
+                  basePath: operators/installplan-approver/base
+                - operatorName: group-sync-operator 
+                  basePath: operators/group-sync-operator/overlays/alpha
+                - operatorName: kube-descheduler-operator 
+                  basePath: operators/kube-descheduler-operator/operator/overlays/stable
+                - operatorName: kyverno 
+                  basePath: operators/kyverno/base
+                - operatorName: local-storage 
+                  basePath: operators/local-storage/operator/overlays/stable
+                - operatorName: loki-operator 
+                  basePath: operators/loki-operator/operator/overlays/stable-6.6
+                - operatorName: lvm-storage 
+                  basePath: operators/lvm-storage/operator/overlays/stable-4.22
+                - operatorName: metallb-operator 
+                  basePath: operators/metallb-operator/operator/overlays/stable
+                - operatorName: migration-toolkit-apps 
+                  basePath: operators/migration-toolkit-apps/operator/overlays/stable
+                - operatorName: nfd 
+                  basePath: operators/nfd/operator/overlays/stable
+                - operatorName: nmstate 
+                  basePath: operators/nmstate/operator/overlays/stable
+                - operatorName: node-healthcheck-operator 
+                  basePath: operators/node-healthcheck-operator/operator/overlays/stable
+                - operatorName: node-maintenance-operator 
+                  basePath: operators/node-maintenance-operator/operator/overlays/stable
+                - operatorName: oauth 
+                  basePath: operators/oauth/overlays/htpass-idp
+                - operatorName: openshift-ai 
+                  basePath: operators/openshift-ai/operator/overlays/stable-3.5
+                - operatorName: openshift-api-for-data-protection-operator 
+                  basePath: operators/openshift-api-for-data-protection-operator/overlays/stable
+                - operatorName: openshift-container-storage-noobaa 
+                  basePath: operators/openshift-container-storage-noobaa/overlays/default
+                - operatorName: openshift-container-storage-operator 
+                  basePath: operators/openshift-container-storage-operator/operator/overlays/stable-4.22
+                - operatorName: openshift-custom-metrics-autoscaler 
+                  basePath: operators/openshift-custom-metrics-autoscaler/operator/overlays/stable
+                - operatorName: openshift-data-foundation-operator 
+                  basePath: operators/openshift-data-foundation-operator/operator/overlays/stable-4.22
+                - operatorName: openshift-gitops-operator 
+                  basePath: operators/openshift-gitops-operator/operator/overlays/latest
+                - operatorName: openshift-logging 
+                  basePath: operators/openshift-logging/operator/overlays/stable-6.6
+                - operatorName: openshift-sriov-network-operator 
+                  basePath: operators/openshift-sriov-network-operator/overlays/stable
+                - operatorName: openshift-vertical-pod-autoscaler-operator 
+                  basePath: operators/openshift-vertical-pod-autoscaler-operator/operator/overlays/stable
+                - operatorName: prometheus-operator 
+                  basePath: operators/prometheus-operator/operator/overlays/beta
+                - operatorName: redhat-build-of-kueue 
+                  basePath: operators/redhat-build-of-kueue/operator/overlays/stable-v1.4
+                - operatorName: redhat-build-of-opentelemetry 
+                  basePath: operators/redhat-build-of-opentelemetry/operator/overlays/stable
+                - operatorName: redhat-developer-hub-operator 
+                  basePath: operators/redhat-developer-hub-operator/operator/overlays/fast
+                - operatorName: redhat-keycloak 
+                  basePath: operators/redhat-keycloak/operator/overlays/stable-v26.6
+                - operatorName: redhat-openshift-servicemesh-3 
+                  basePath: operators/redhat-openshift-servicemesh-3/operator/overlays/stable-3.4
+                - operatorName: sealed-secrets-operator 
+                  basePath: operators/sealed-secrets-operator/operator/overlays/default
+                - operatorName: self-node-remediation-operator 
+                  basePath: operators/self-node-remediation-operator/operator/overlays/stable
+                - operatorName: serverless-operator 
+                  basePath: operators/serverless-operator/operator/overlays/stable
+                - operatorName: sonarqube8 
+                  basePath: operators/sonarqube8/overlays/default
+                - operatorName: strimzi-kafka-operator 
+                  basePath: operators/strimzi-kafka-operator/operator/overlays/stable
+                - operatorName: submariner-operator 
+                  basePath: operators/submariner-operator/overlays/stable-0.24
+                - operatorName: tempo-operator 
+                  basePath: operators/tempo-operator/operator/overlays/stable
+                - operatorName: topology-aware-lifecycle-manager-operator 
+                  basePath: operators/topology-aware-lifecycle-manager-operator/overlays/stable
+                - operatorName: virtualization-operator 
+                  basePath: operators/virtualization-operator/overlays/stable
+                - operatorName: web-terminal 
+                  basePath: operators/web-terminal/operator/overlays/fast
+                - operatorName: zero-trust-workload-identity-manager 
+                  basePath: operators/zero-trust-workload-identity-manager/operator/overlays/stable-v1
 
   template:
     metadata:
-      name: '{{ .clusterName }}-{{ operatorName }}'
+      name: '{{ .clusterName }}-{{ .operatorName }}'
     spec:
-      project: platform-operators 
+      project: platform-operators
       source:
         repoURL: https://github.com
-        targetRevision: kustomize 
-        path: '{{ .basePath }}/{{ .overlaySuffix }}'
+        targetRevision: main
+        path: 'wrappers/{{ .operatorName }}/{{ .profile }}'
         kustomize:
-          # Inject the dictionary directly into the ConfigMap before Kustomize replacements run
           patches:
             - target:
                 kind: ConfigMap
@@ -168,14 +169,12 @@ spec:
                   value:
                     catalog_source: "{{ .vars.catalog_source }}"
                     infra_toleration_value: "{{ .vars.infra_toleration_value }}"
-                    sts_arn: "{{ .vars.sts_arns_operatorName }}"
-                    aws_region: "{{ .vars.sts_aws_region }}"
-                    operator_name: "{{ .vars.operator_name }}"
+                    aws_region: "{{ .vars.aws_region }}"
+                    sts_arn: "{{ get .vars.sts_arns .operatorName }}"
       destination:
         server: '{{ .clusterUrl }}'
-        namespace: '{{ .namespace }}' 
+        namespace: openshift-operators
       syncPolicy:
         automated:
           prune: true
           selfHeal: true
-
