@@ -15,7 +15,14 @@ spec:
                   clusterUrl: https://example.com
                   profile: sts-infra-customcatalog
                   vars:
-                    catalog_source: "cs-redhat-operator-index-mirror"
+                    catalogs: 
+                      redhat-operators: "cs-redhat-operator-index-mirror"
+                      certified-operators: "cs-certified-operator-index-mirror"
+                      community-operators: "cs-community-operator-index-mirror"
+                      redhat-marketplace: "cs-redhat-marketplace-mirror"  
+                    operator_catalogs: 
+                      loki-operator: "custom-loki-catalog"
+                      gatekeeper-operator: "gatekeeper-operator"
                     aws_region: "us-east-1"
                     infra_toleration_value: "reserved"
                     sts_arns:
@@ -27,126 +34,186 @@ spec:
                   clusterUrl: https://example.com
                   profile: infra-only
                   vars:
-                    catalog_source: "redhat-operators"
+                    catalogs: 
+                      redhat-operators: "cs-redhat-operator-index-mirror"
+                      certified-operators: "cs-certified-operator-index-mirror"
+                      community-operators: "cs-community-operator-index-mirror"
+                      redhat-marketplace: "cs-redhat-marketplace-mirror"  
+                    operator_catalogs: 
+                      loki-operator: "custom-loki-catalog"
+                      gatekeeper-operator: "gatekeeper-operator"
+                    aws_region: ""
                     infra_toleration_value: "reserved"
                     sts_arns: {}
           - list:
               elements:
-                - operatorName: advanced-cluster-management 
+                - operatorName: advanced-cluster-management
+                  defaultCatalog: redhat-operators
                   basePath: operators/advanced-cluster-management/operator/overlays/release-2.17
-                - operatorName: advanced-cluster-security-operator 
+                - operatorName: advanced-cluster-security-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/advanced-cluster-security-operator/operator/overlays/stable
-                - operatorName: ansible-automation-platform 
+                - operatorName: ansible-automation-platform
+                  defaultCatalog: redhat-operators
                   basePath: operators/ansible-automation-platform/operator/overlays/stable-2.6
-                - operatorName: openshift-cert-manager-operator 
+                - operatorName: openshift-cert-manager-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-cert-manager-operator/operator/overlays/stable-v1.20
-                - operatorName: cluster-observability-operator 
+                - operatorName: cluster-observability-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/cluster-observability-operator/operator/overlays/stable
                 - operatorName: compliance-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/compliance-operator/operator/overlays/stable
-                - operatorName: container-security-operator 
+                - operatorName: container-security-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/container-security-operator/overlays/stable-3.9
-                - operatorName: cost-management-operator 
+                - operatorName: cost-management-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/cost-management-operator/base/operator
-                - operatorName: crunchy-postgres-operator 
+                - operatorName: crunchy-postgres-operator
+                  defaultCatalog: certified-operators
                   basePath: operators/crunchy-postgres-operator/operator/overlays/v5
-                - operatorName: csi-driver-nfs 
+                - operatorName: csi-driver-nfs
                   basePath: operators/csi-driver-nfs/overlays/default
-                - operatorName: openshift-dev-spaces 
+                - operatorName: openshift-dev-spaces
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-dev-spaces/operator/overlays/stable
-                - operatorName: eck-operator 
+                - operatorName: eck-operator
+                  defaultCatalog: certified-operators
                   basePath: operators/eck-operator/operator/overlays/stable
-                - operatorName: elasticsearch-operator 
+                - operatorName: elasticsearch-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/elasticsearch-operator/overlays/stable
-                - operatorName: file-integrity-operator 
+                - operatorName: file-integrity-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/file-integrity-operator/operator/overlays/stable
-                - operatorName: gatekeeper-operator 
+                - operatorName: gatekeeper-operator
+                  defaultCatalog: gatekeeper-operator
                   basePath: operators/gatekeeper-operator/overlays/upstream
-                - operatorName: gpu-operator-certified 
+                - operatorName: gpu-operator-certified
+                  defaultCatalog: certified-operators
                   basePath: operators/gpu-operator-certified/operator/overlays/v26.7
-                - operatorName: grafana-operator 
+                - operatorName: grafana-operator
+                  defaultCatalog: community-operators
                   basePath: operators/grafana-operator/overlays/aggregate
-                - operatorName: installplan-approver 
+                - operatorName: installplan-approver
                   basePath: operators/installplan-approver/base
-                - operatorName: group-sync-operator 
+                - operatorName: group-sync-operator
+                  defaultCatalog: community-operators
                   basePath: operators/group-sync-operator/overlays/alpha
-                - operatorName: kube-descheduler-operator 
+                - operatorName: kube-descheduler-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/kube-descheduler-operator/operator/overlays/stable
-                - operatorName: kyverno 
+                - operatorName: kyverno
                   basePath: operators/kyverno/base
-                - operatorName: local-storage 
+                - operatorName: local-storage
+                  defaultCatalog: redhat-operators
                   basePath: operators/local-storage/operator/overlays/stable
-                - operatorName: loki-operator 
+                - operatorName: loki-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/loki-operator/operator/overlays/stable-6.6
-                - operatorName: lvm-storage 
+                - operatorName: lvm-storage
+                  defaultCatalog: redhat-operators
                   basePath: operators/lvm-storage/operator/overlays/stable-4.22
-                - operatorName: metallb-operator 
+                - operatorName: metallb-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/metallb-operator/operator/overlays/stable
-                - operatorName: migration-toolkit-apps 
+                - operatorName: migration-toolkit-apps
+                  defaultCatalog: redhat-operators
                   basePath: operators/migration-toolkit-apps/operator/overlays/stable
-                - operatorName: nfd 
+                - operatorName: nfd
+                  defaultCatalog: redhat-operators
                   basePath: operators/nfd/operator/overlays/stable
-                - operatorName: nmstate 
+                - operatorName: nmstate
+                  defaultCatalog: redhat-operators
                   basePath: operators/nmstate/operator/overlays/stable
-                - operatorName: node-healthcheck-operator 
+                - operatorName: node-healthcheck-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/node-healthcheck-operator/operator/overlays/stable
-                - operatorName: node-maintenance-operator 
+                - operatorName: node-maintenance-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/node-maintenance-operator/operator/overlays/stable
-                - operatorName: oauth 
+                - operatorName: oauth
                   basePath: operators/oauth/overlays/htpass-idp
-                - operatorName: openshift-ai 
+                - operatorName: openshift-ai
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-ai/operator/overlays/stable-3.5
                 - operatorName: openshift-api-for-data-protection-operator 
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-api-for-data-protection-operator/overlays/stable
-                - operatorName: openshift-container-storage-noobaa 
+                - operatorName: openshift-container-storage-noobaa
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-container-storage-noobaa/overlays/default
-                - operatorName: openshift-container-storage-operator 
+                - operatorName: openshift-container-storage-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-container-storage-operator/operator/overlays/stable-4.22
-                - operatorName: openshift-custom-metrics-autoscaler 
+                - operatorName: openshift-custom-metrics-autoscaler
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-custom-metrics-autoscaler/operator/overlays/stable
-                - operatorName: openshift-data-foundation-operator 
+                - operatorName: openshift-data-foundation-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-data-foundation-operator/operator/overlays/stable-4.22
-                - operatorName: openshift-gitops-operator 
+                - operatorName: openshift-gitops-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-gitops-operator/operator/overlays/latest
-                - operatorName: openshift-logging 
+                - operatorName: openshift-logging
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-logging/operator/overlays/stable-6.6
-                - operatorName: openshift-sriov-network-operator 
+                - operatorName: openshift-sriov-network-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-sriov-network-operator/overlays/stable
-                - operatorName: openshift-vertical-pod-autoscaler-operator 
+                - operatorName: openshift-vertical-pod-autoscaler-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/openshift-vertical-pod-autoscaler-operator/operator/overlays/stable
-                - operatorName: prometheus-operator 
+                - operatorName: prometheus-operator
+                  defaultCatalog: community-operators
                   basePath: operators/prometheus-operator/operator/overlays/beta
-                - operatorName: redhat-build-of-kueue 
+                - operatorName: redhat-build-of-kueue
+                  defaultCatalog: redhat-operators
                   basePath: operators/redhat-build-of-kueue/operator/overlays/stable-v1.4
-                - operatorName: redhat-build-of-opentelemetry 
+                - operatorName: redhat-build-of-opentelemetry
+                  defaultCatalog: redhat-operators
                   basePath: operators/redhat-build-of-opentelemetry/operator/overlays/stable
-                - operatorName: redhat-developer-hub-operator 
+                - operatorName: redhat-developer-hub-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/redhat-developer-hub-operator/operator/overlays/fast
-                - operatorName: redhat-keycloak 
+                - operatorName: redhat-keycloak
+                  defaultCatalog: redhat-operators
                   basePath: operators/redhat-keycloak/operator/overlays/stable-v26.6
-                - operatorName: redhat-openshift-servicemesh-3 
+                - operatorName: redhat-openshift-servicemesh-3
+                  defaultCatalog: redhat-operators
                   basePath: operators/redhat-openshift-servicemesh-3/operator/overlays/stable-3.4
-                - operatorName: sealed-secrets-operator 
+                - operatorName: sealed-secrets-operator
                   basePath: operators/sealed-secrets-operator/operator/overlays/default
-                - operatorName: self-node-remediation-operator 
+                - operatorName: self-node-remediation-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/self-node-remediation-operator/operator/overlays/stable
-                - operatorName: serverless-operator 
+                - operatorName: serverless-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/serverless-operator/operator/overlays/stable
-                - operatorName: sonarqube8 
+                - operatorName: sonarqube8
                   basePath: operators/sonarqube8/overlays/default
-                - operatorName: strimzi-kafka-operator 
+                - operatorName: strimzi-kafka-operator
+                  defaultCatalog: community-operators
                   basePath: operators/strimzi-kafka-operator/operator/overlays/stable
-                - operatorName: submariner-operator 
+                - operatorName: submariner-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/submariner-operator/overlays/stable-0.24
-                - operatorName: tempo-operator 
+                - operatorName: tempo-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/tempo-operator/operator/overlays/stable
-                - operatorName: topology-aware-lifecycle-manager-operator 
+                - operatorName: topology-aware-lifecycle-manager-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/topology-aware-lifecycle-manager-operator/overlays/stable
-                - operatorName: virtualization-operator 
+                - operatorName: virtualization-operator
+                  defaultCatalog: redhat-operators
                   basePath: operators/virtualization-operator/overlays/stable
-                - operatorName: web-terminal 
+                - operatorName: web-terminal
+                  defaultCatalog: redhat-operators
                   basePath: operators/web-terminal/operator/overlays/fast
-                - operatorName: zero-trust-workload-identity-manager 
+                - operatorName: zero-trust-workload-identity-manager
+                  defaultCatalog: redhat-operators
                   basePath: operators/zero-trust-workload-identity-manager/operator/overlays/stable-v1
 
   template:
@@ -155,21 +222,38 @@ spec:
     spec:
       project: platform-operators
       source:
-        repoURL: https://github.com
-        targetRevision: main
-        path: 'wrappers/{{ .operatorName }}/{{ .profile }}'
+        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git 
+        targetRevision: kustomize
+        path: |-
+          {{- $arn := get .vars.sts_arns .operatorName -}}
+          {{- if and (eq .profile "sts-infra-customcatalog") (eq $arn "") -}}
+            wrappers/{{ .operatorName }}/infra-customcatalog
+          {{- else -}}
+            wrappers/{{ .operatorName }}/{{ .profile }}
+          {{- end -}}
+
         kustomize:
           patches:
             - target:
                 kind: ConfigMap
                 name: cluster-operator-vars
               patch: |-
+                {{- $cat := "" -}}
+                {{- if hasKey . "defaultCatalog" -}}
+                  {{- $cat = .defaultCatalog -}}
+                  {{- if and (hasKey .vars "catalogs") (hasKey .vars.catalogs .defaultCatalog) -}}
+                    {{- $cat = get .vars.catalogs .defaultCatalog -}}
+                  {{- end -}}
+                {{- end -}}
+                {{- if and (hasKey .vars "operator_catalogs") (hasKey .vars.operator_catalogs .operatorName) -}}
+                  {{- $cat = get .vars.operator_catalogs .operatorName -}}
+                {{- end -}}
                 - op: replace
                   path: /data
                   value:
-                    catalog_source: "{{ .vars.catalog_source }}"
-                    infra_toleration_value: "{{ .vars.infra_toleration_value }}"
-                    aws_region: "{{ .vars.aws_region }}"
+                    catalog_source: "{{ $cat }}"
+                    infra_toleration_value: "{{ get .vars "infra_toleration_value" }}"
+                    aws_region: "{{ get .vars "aws_region" }}"
                     sts_arn: "{{ get .vars.sts_arns .operatorName }}"
       destination:
         server: '{{ .clusterUrl }}'
@@ -178,3 +262,4 @@ spec:
         automated:
           prune: true
           selfHeal: true
+
