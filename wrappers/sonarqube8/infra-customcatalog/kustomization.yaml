@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/sonarqube8/overlays/default
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

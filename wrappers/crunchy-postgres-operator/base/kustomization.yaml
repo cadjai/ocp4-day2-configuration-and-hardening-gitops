@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/crunchy-postgres-operator/operator/overlays/v5
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

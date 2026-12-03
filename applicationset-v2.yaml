@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: selected-catalog-apps
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com
+        revision: HEAD
+        files:
+          - path: clusters/prod/apps.yaml
+  template:
+    metadata:
+      name: '{{ .appName }}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com
+        targetRevision: HEAD
+        path: '{{ .path }}'
+      destination:
+        server: https://default.svc
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+

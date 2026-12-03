@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/kube-descheduler-operator/operator/overlays/stable
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

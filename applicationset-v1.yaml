@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: selected-catalog-apps
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          # Example 1: Using an aggregate bundle
+          - appName: 1password-connect
+            path: 1password-connect/aggregate/overlays/default
+
+          # Example 2: Using a specific component overlay
+          - appName: ack-ec2-operator
+            path: ack-ec2-controller/operator/overlays/alpha
+
+          # Example 3: Top-level overlay
+          - appName: ack-system
+            path: ack-system/overlays/aws-ops
+
+          # Example 4: Pinning a specific operator release version
+          - appName: acm-operator
+            path: advanced-cluster-management/operator/overlays/release-2.17
+
+          # Example 5: Deploying an aggregate minimal profile
+          - appName: acs-minimal
+            path: advanced-cluster-security-operator/aggregate/minimal
+  template:
+    metadata:
+      name: '{{ .appName }}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com
+        targetRevision: HEAD
+        path: '{{ .path }}'
+      destination:
+        server: https://default.svc
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+

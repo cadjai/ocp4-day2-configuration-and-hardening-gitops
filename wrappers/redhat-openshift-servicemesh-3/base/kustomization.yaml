@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/redhat-openshift-servicemesh-3/operator/overlays/stable-3.4
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

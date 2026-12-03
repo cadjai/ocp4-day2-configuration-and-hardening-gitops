@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openshift-platform-operators
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com
+        revision: HEAD
+        directories:
+          # Matches <app>/<component>/overlays/<overlay> (e.g., 1password-connect/connect/overlays/default)
+          - path: '*/*/overlays/*'
+          # Matches <app>/overlays/<overlay> (e.g., ack-system/overlays/default)
+          - path: '*/overlays/*'
+          # Optional: Include aggregate folders if you want to deploy complete bundles
+          - path: '*/aggregate/*'
+          # Explicitly exclude any base folders just in case
+          - path: '**/base'
+            exclude: true
+          - path: '**/base/**'
+            exclude: true
+  template:
+    metadata:
+      # Replaces slashes with hyphens to create unique, valid Kubernetes names
+      # Example: "1password-connect-connect-overlays-default"
+      name: '{{ .path.path | replace "/" "-" }}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com
+        targetRevision: HEAD
+        path: '{{ .path.path }}'
+      destination:
+        server: https://default.svc
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+

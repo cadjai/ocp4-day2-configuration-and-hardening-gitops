@@ -3,8 +3,29 @@ kind: Kustomization
 
 resources:
   - ../../../operators/openshift-custom-metrics-autoscaler/operator/overlays/stable
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml
 
 components:
   - ../../../common/components/infra-nodes
   - ../../../common/components/catalog
+
+replacements:
+  - source:
+      kind: ConfigMap
+      name: cluster-operator-vars
+      fieldPath: data.infra_toleration_value
+    targets:
+      - select:
+          kind: Subscription
+        fieldPaths:
+          - spec.config.tolerations.0.value
+          - spec.config.tolerations.1.value
+  - source:
+      kind: ConfigMap
+      name: cluster-operator-vars
+      fieldPath: data.catalog_source
+    targets:
+      - select:
+          kind: Subscription
+        fieldPaths:
+          - spec.source

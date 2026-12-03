@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/submariner-operator/overlays/stable-0.24
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

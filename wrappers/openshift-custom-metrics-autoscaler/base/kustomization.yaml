@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/openshift-custom-metrics-autoscaler/operator/overlays/stable
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

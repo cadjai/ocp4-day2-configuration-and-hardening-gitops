@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/openshift-cert-manager-operator/operator/overlays/stable-v1.20
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

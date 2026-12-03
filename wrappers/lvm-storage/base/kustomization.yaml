@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/lvm-storage/operator/overlays/stable-4.22
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

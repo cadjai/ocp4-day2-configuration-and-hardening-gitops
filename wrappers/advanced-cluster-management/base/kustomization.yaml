@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/advanced-cluster-management/operator/overlays/release-2.17
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

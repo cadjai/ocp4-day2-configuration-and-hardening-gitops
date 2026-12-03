@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/redhat-keycloak/operator/overlays/stable-v26.6
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

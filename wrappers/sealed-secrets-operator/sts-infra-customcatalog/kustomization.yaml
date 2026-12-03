@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/sealed-secrets-operator/operator/overlays/default
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

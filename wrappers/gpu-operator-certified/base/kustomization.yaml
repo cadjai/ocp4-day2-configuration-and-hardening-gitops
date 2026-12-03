@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/gpu-operator-certified/operator/overlays/v26.7
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/group-sync-operator/overlays/alpha
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

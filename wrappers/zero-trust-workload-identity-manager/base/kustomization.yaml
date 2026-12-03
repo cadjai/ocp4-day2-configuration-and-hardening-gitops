@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/zero-trust-workload-identity-manager/operator/overlays/stable-v1
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

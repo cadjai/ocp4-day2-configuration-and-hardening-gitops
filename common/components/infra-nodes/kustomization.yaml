@@ -14,22 +14,9 @@ patches:
           nodeSelector:
             node-role.kubernetes.io/infra: ""
           tolerations:
-            - key: infra 
+            - key: infra
               value: PLACEHOLDER_VALUE
               effect: NoSchedule
-            - key: infra 
+            - key: infra
               value: PLACEHOLDER_VALUE
-              effect: NoExecute 
-
-replacements:
-  - source:
-      kind: ConfigMap
-      name: cluster-operator-vars
-      fieldPath: data.infra_toleration_value
-    targets:
-      - select:
-          kind: Subscription
-        fieldPaths:
-          - spec.config.tolerations.0.value
-          - spec.config.tolerations.1.value
-
+              effect: NoExecute

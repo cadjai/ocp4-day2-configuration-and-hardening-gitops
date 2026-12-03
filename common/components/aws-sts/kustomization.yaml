@@ -20,24 +20,3 @@ patches:
               value: PLACEHOLDER_AWS_REGION
             - name: AWS_DEFAULT_REGION
               value: PLACEHOLDER_AWS_REGION
-
-replacements:
-  - source:
-      kind: ConfigMap
-      name: cluster-operator-vars
-      fieldPath: data.sts_arn
-    targets:
-      - select:
-          kind: Subscription
-        fieldPaths:
-          - spec.config.env.[name=ROLEARN].value
-  - source:
-      kind: ConfigMap
-      name: cluster-operator-vars
-      fieldPath: data.aws_region
-    targets:
-      - select:
-          kind: Subscription
-        fieldPaths:
-          - spec.config.env.[name=AWS_REGION].value
-          - spec.config.env.[name=AWS_DEFAULT_REGION].value

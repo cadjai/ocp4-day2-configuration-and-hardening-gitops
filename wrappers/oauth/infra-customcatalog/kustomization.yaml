@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/oauth/overlays/htpass-idp
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

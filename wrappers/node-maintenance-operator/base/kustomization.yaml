@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/node-maintenance-operator/operator/overlays/stable
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

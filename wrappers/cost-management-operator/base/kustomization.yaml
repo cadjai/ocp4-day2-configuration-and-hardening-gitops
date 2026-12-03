@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/cost-management-operator/base/operator
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

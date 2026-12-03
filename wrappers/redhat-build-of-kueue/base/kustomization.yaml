@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/redhat-build-of-kueue/operator/overlays/stable-v1.4
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

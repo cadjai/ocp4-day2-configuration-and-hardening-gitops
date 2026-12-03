@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/grafana-operator/overlays/aggregate
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

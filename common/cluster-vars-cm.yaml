@@ -5,11 +5,7 @@ metadata:
   annotations:
     config.kubernetes.io/local-config: "true"
 data:
-  redhat_operators_catalog: ""
-  certified_operators_catalog: ""
-  community_operators_catalog: ""
-  redhat_marketplace_catalog: ""
-  operator_catalog_override: ""
-  infra_toleration_value: ""
-  aws_region: ""
-  sts_arn: ""
+  catalog_source: "redhat-operators"
+  infra_toleration_value: "reserved"
+  aws_region: "us-east-1"
+  sts_arn: "arn:aws:iam::000000000000:role/placeholder"

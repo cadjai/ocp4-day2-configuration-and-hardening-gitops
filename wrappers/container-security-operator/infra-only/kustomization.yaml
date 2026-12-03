@@ -3,7 +3,19 @@ kind: Kustomization
 
 resources:
   - ../../../operators/container-security-operator/overlays/stable-3.9
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml
 
 components:
   - ../../../common/components/infra-nodes
+
+replacements:
+  - source:
+      kind: ConfigMap
+      name: cluster-operator-vars
+      fieldPath: data.infra_toleration_value
+    targets:
+      - select:
+          kind: Subscription
+        fieldPaths:
+          - spec.config.tolerations.0.value
+          - spec.config.tolerations.1.value

@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/web-terminal/operator/overlays/fast
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

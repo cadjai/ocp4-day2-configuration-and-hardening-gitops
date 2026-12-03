@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/gatekeeper-operator/overlays/upstream
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

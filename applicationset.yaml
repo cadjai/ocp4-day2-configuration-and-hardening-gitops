@@ -81,7 +81,7 @@ spec:
                   basePath: operators/openshift-dev-spaces/operator/overlays/stable
                 - operatorName: eck-operator
                   defaultCatalog: certified-operators
-                  basePath: operators/eck-operator/operator/overlays/stable
+                  basePath: operators/eck-operator/overlays/stable
                 - operatorName: elasticsearch-operator
                   defaultCatalog: redhat-operators
                   basePath: operators/elasticsearch-operator/overlays/stable
@@ -120,8 +120,7 @@ spec:
                   defaultCatalog: redhat-operators
                   basePath: operators/metallb-operator/operator/overlays/stable
                 - operatorName: migration-toolkit-apps
-                  defaultCatalog: redhat-operators
-                  basePath: operators/migration-toolkit-apps/operator/overlays/stable
+                  basePath: operators/migration-toolkit-apps/base
                 - operatorName: nfd
                   defaultCatalog: redhat-operators
                   basePath: operators/nfd/operator/overlays/stable

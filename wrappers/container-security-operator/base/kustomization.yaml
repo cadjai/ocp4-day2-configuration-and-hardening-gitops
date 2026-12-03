@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/container-security-operator/overlays/stable-3.9
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

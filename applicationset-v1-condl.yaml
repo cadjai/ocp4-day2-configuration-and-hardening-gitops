@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: acm-catalog-apps
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - clusterDecisionResource:
+              configMapRef: acm-placement
+              labelSelector:
+                matchLabels:
+                  cluster.open-cluster-management.io/placement: catalog-clusters-placement
+              requeueAfterSeconds: 60
+          - list:
+              elements:
+                - appName: ack-system
+                  hubPath: ack-system/overlays/aws-ops
+                  spokePath: ack-system/overlays/default
+                  syncWave: "1"
+                - appName: acs
+                  hubPath: advanced-cluster-security-operator/aggregate/default
+                  spokePath: advanced-cluster-security-operator/aggregate/minimal
+                  syncWave: "2"
+                - appName: 1password-connect
+                  hubPath: 1password-connect/aggregate/overlays/default
+                  spokePath: 1password-connect/aggregate/overlays/default
+                  syncWave: "2"
+  template:
+    metadata:
+      name: '{{ .name }}-{{ .appName }}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{ .syncWave }}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com
+        targetRevision: HEAD
+        # Conditionally picks hubPath for local-cluster and spokePath for all other clusters
+        path: '{{ if eq .name "local-cluster" }}{{ .hubPath }}{{ else }}{{ .spokePath }}{{ end }}'
+      destination:
+        server: '{{ .server }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
+

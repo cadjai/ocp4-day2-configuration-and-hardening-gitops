@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/kyverno/base
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/loki-operator/operator/overlays/stable-6.6
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml

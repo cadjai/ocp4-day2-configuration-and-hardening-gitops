@@ -3,4 +3,4 @@ kind: Kustomization
 
 resources:
   - ../../../operators/prometheus-operator/operator/overlays/beta
-  - ../../../common/cluster-vars-cm.yaml
+  - cluster-vars-cm.yaml
