@@ -46,7 +46,7 @@ spec:
                     infra_toleration_value: "reserved"
                     sts_arns: {}
           - list:
-              elements:
+              elements: &all_operators
                 - operatorName: advanced-cluster-management
                   defaultCatalog: redhat-operators
                   basePath: operators/advanced-cluster-management/operator/overlays/release-2.17
@@ -214,6 +214,15 @@ spec:
                 - operatorName: zero-trust-workload-identity-manager
                   defaultCatalog: redhat-operators
                   basePath: operators/zero-trust-workload-identity-manager/operator/overlays/stable-v1
+        postSelector:
+          matchExpressions:
+            - key: operatorName
+              operator: In
+              values:
+                - advanced-cluster-management
+                - loki-operator
+                - openshift-cert-manager-operator
+                - openshift-data-foundation-operator
 
   template:
     metadata:
