@@ -1,8 +1,0 @@
-apps:
-  - appName: 1password-connect
-    path: 1password-connect/aggregate/overlays/default
-  - appName: ack-ec2-operator
-    path: ack-ec2-controller/operator/overlays/alpha
-  - appName: acs-minimal
-    path: advanced-cluster-security-operator/aggregate/minimal
-
