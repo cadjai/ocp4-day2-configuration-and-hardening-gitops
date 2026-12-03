@@ -221,7 +221,8 @@ spec:
     spec:
       project: platform-operators
       source:
-        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git 
+        repoURL: https://github.com/cadjai/ocp4-day2-configuration-
+and-hardening-gitops.git 
         targetRevision: kustomize
         path: |-
           {{- $arn := get .vars.sts_arns .operatorName -}}
@@ -230,7 +231,6 @@ spec:
           {{- else -}}
             wrappers/{{ .operatorName }}/{{ .profile }}
           {{- end -}}
-
         kustomize:
           patches:
             - target:
@@ -261,4 +261,6 @@ spec:
         automated:
           prune: true
           selfHeal: true
+        syncOptions:
+          - SkipDryRunOnMissingResource=true
 
