@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kubeletconfig
+description: KubeletConfig from example-cluster kubeletconfig-worker.yaml
+type: application
+version: 1.0.0
+appVersion: "4.22"

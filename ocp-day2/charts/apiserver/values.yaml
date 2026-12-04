@@ -1,0 +1,30 @@
+auditLogProfile: WriteRequestBodies
+enabled: true
+etcdEncryption: aesgcm
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    addAideConfigMap: true
+    auditLogProfile: WriteRequestBodies
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureFileIntegrityAide: true
+    configureStsComponents: false
+    copyToS3: true
+    deployInfraNodes: true
+    deployOdfNodes: true
+    enableAutoRemediate: true
+    etcdEncryption: aesgcm
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    ocpReleaseVersion: 4.x.y
+    remediateComplianceScan: false
+    removeKubeadmin: false
+    runOperatorsOnInfra: true
+    skipBootstrapArtifacts: false
+    useStsCreds: false
+image_repo: registry.example.invalid
+nameOverride: ''
+scenario: *id001
+syncWave: '20'

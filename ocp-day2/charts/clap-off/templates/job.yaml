@@ -1,0 +1,100 @@
+{{- if and .Values.job .Values.job.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "chart.name" . }}-script
+  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+data:
+  run.sh: |
+{{- $script := .Values.job.script | default `#!/bin/bash
+set -euo pipefail
+if [[ -z "${SECRET_NAME:-}" ]]; then
+  echo "job.existingSecret with aws_access_key_id/aws_secret_access_key required"
+  exit 0
+fi
+export AWS_ACCESS_KEY_ID=$(cat /creds/aws_access_key_id)
+export AWS_SECRET_ACCESS_KEY=$(cat /creds/aws_secret_access_key)
+export AWS_DEFAULT_REGION="${AWS_REGION:-us-east-1}"
+ACTION="${CLAP_ACTION:-remove}" # remove|update
+TAG_KEY="${TAG_KEY:-clap_off}"
+echo "Processing MachineSets for ${TAG_KEY} action=${ACTION}"
+for ms in $(oc get machineset -A --no-headers 2>/dev/null | awk '{print $2}' | sort -u); do
+  echo "machineset=$ms"
+done
+# Instance tagging requires aws cli; perform best-effort
+if command -v aws >/dev/null 2>&1; then
+  FILTER="Name=tag:Name,Values=*${CLUSTER_NAME:-}*"
+  if [[ "$ACTION" == "remove" ]]; then
+    for id in $(aws ec2 describe-instances --filters "$FILTER" --query 'Reservations[].Instances[].InstanceId' --output text); do
+      aws ec2 delete-tags --resources "$id" --tags Key="$TAG_KEY" || true
+    done
+  else
+    for id in $(aws ec2 describe-instances --filters "$FILTER" --query 'Reservations[].Instances[].InstanceId' --output text); do
+      aws ec2 create-tags --resources "$id" --tags Key="$TAG_KEY",Value="${TAG_VALUE:-true}" || true
+    done
+  fi
+else
+  echo "aws cli not present in job image; MachineSet enumeration only"
+fi
+` }}
+{{- $script | nindent 4 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "chart.name" . }}-job
+  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 600 }}
+  backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "chart.name" . }}
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: {{ include "chart.name" . }}-job
+      containers:
+        - name: run
+          image: {{ .Values.job.image | default (printf "%s/openshift/cli:latest" (.Values.global.image_repo | default .Values.image_repo | default "registry.example.invalid")) }}
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/bash", "/scripts/run.sh"]
+          env:
+            {{- range $k, $v := .Values.job.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- with .Values.job.existingSecret }}
+            - name: SECRET_NAME
+              value: {{ . | quote }}
+            {{- end }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+          {{- with .Values.job.existingSecret }}
+            - name: creds
+              mountPath: /creds
+              readOnly: true
+          {{- end }}
+      volumes:
+        - name: scripts
+          configMap:
+            name: {{ include "chart.name" . }}-script
+            defaultMode: 0755
+        {{- with .Values.job.existingSecret }}
+        - name: creds
+          secret:
+            secretName: {{ . }}
+        {{- end }}
+{{- end }}

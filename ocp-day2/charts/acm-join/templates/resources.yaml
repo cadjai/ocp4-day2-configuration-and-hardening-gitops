@@ -1,0 +1,15 @@
+{{- if (.Values.managedCluster) }}
+apiVersion: cluster.open-cluster-management.io/v1
+kind: ManagedCluster
+metadata:
+  name: {{ (.Values.managedCluster).name }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+    {{- with (.Values.managedCluster).labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  hubAcceptsClient: {{ (.Values.managedCluster).hubAcceptsClient | default true }}
+{{- end }}

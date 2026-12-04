@@ -1,0 +1,26 @@
+{{- if (.Values.adminNetworkPolicy) }}
+apiVersion: policy.networking.k8s.io/v1alpha1
+kind: AdminNetworkPolicy
+metadata:
+  name: {{ (.Values.adminNetworkPolicy).name | default "default" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml (.Values.adminNetworkPolicy).spec | nindent 2 }}
+{{- end }}
+{{- range .Values.externalSecrets }}
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  {{- toYaml .spec | nindent 2 }}
+{{- end }}

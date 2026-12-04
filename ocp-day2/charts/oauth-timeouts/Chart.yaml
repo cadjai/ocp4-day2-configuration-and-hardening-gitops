@@ -1,0 +1,6 @@
+apiVersion: v2
+name: oauth-timeouts
+description: OAuth timeouts from vars/fabric.yml oauthclients_to_update
+type: application
+version: 1.0.0
+appVersion: "4.22"

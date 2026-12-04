@@ -1,0 +1,125 @@
+global:
+  scenario:
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    auditLogProfile: WriteRequestBodies
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureFileIntegrityAide: true
+    configureStsComponents: true
+    copyToS3: true
+    deployInfraNodes: true
+    deployOdfNodes: true
+    enableAutoRemediate: true
+    etcdEncryption: aesgcm
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    removeKubeadmin: false
+    runOperatorsOnInfra: true
+    skipBootstrapArtifacts: false
+    updateClapOff: true
+    useStsCreds: true
+olm-operators:
+  operatorsStsOverrides:
+    aws-efs-csi-driver-operator: arn:aws:iam::111122223333:role/example-cluster-openshift-aws-efs-csi-driver
+    odf-operator: arn:aws:iam::111122223333:role/example-cluster-openshift-storage-noobaa
+    tempo-product: arn:aws:iam::111122223333:role/example-cluster-aws-tempo-s3-cloud-credentials
+    cluster-logging: arn:aws:iam::111122223333:role/example-cluster-aws-logging-loki-s3-cloud-credentials
+    netobserv-operator: arn:aws:iam::111122223333:role/example-cluster-aws-logging-loki-s3-cloud-credentials
+  scenario:
+    runOperatorsOnInfra: true
+    useStsCreds: true
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  auditLogProfile: WriteRequestBodies
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureFileIntegrityAide: true
+  configureStsComponents: true
+  copyToS3: true
+  deployInfraNodes: true
+  deployOdfNodes: true
+  enableAutoRemediate: true
+  etcdEncryption: aesgcm
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  removeKubeadmin: false
+  runOperatorsOnInfra: true
+  skipBootstrapArtifacts: false
+  updateClapOff: true
+  useStsCreds: true
+sts-credentials:
+  components:
+  - cloudCredentialSecret: openshift-aws-efs-csi-driver
+    name: openshift-aws-efs-csi-driver
+    namespace: openshift-cluster-csi-drivers
+    patchSubscription: true
+    roleArn: arn:aws:iam::111122223333:role/example-cluster-openshift-aws-efs-csi-driver
+    serviceAccounts:
+    - aws-efs-csi-driver-operator
+    - aws-efs-csi-driver-controller-sa
+    subscriptionName: aws-efs-csi-driver-operator
+  - cloudCredentialSecret: openshift-storage-noobaa
+    name: openshift-storage-noobaa
+    namespace: openshift-storage
+    patchSubscription: true
+    roleArn: arn:aws:iam::111122223333:role/example-cluster-openshift-storage-noobaa
+    serviceAccounts:
+    - noobaa
+    - noobaa-core
+    - noobaa-endpoint
+    subscriptionName: odf-operator
+  - cloudCredentialSecret: aws-tempo-s3-cloud-credentials
+    name: tempo-s3-sts
+    namespace: openshift-tempo
+    patchSubscription: true
+    roleArn: arn:aws:iam::111122223333:role/example-cluster-aws-tempo-s3-cloud-credentials
+    serviceAccounts:
+    - tempo-platform-simple-ts
+    - tempo-platform-simple-ts-query-frontend
+    subscriptionName: tempo-product
+  - cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
+    name: cluster-logging-lokistack
+    namespace: openshift-logging
+    patchSubscription: true
+    roleArn: arn:aws:iam::111122223333:role/example-cluster-aws-logging-loki-s3-cloud-credentials
+    serviceAccounts:
+    - cluster-logging-operator
+    - logcollector
+    - logfilesmetricexporter
+    - logging-loki
+    - logging-loki-gateway
+    subscriptionName: cluster-logging 
+  - cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
+    name: cluster-netobserv-lokistack
+    namespace: openshift-netobserv-operator
+    patchSubscription: true
+    roleArn: arn:aws:iam::111122223333:role/example-cluster-aws-logging-loki-s3-cloud-credentials
+    serviceAccounts:
+    - netobserv-controller-manager
+    - logging-loki
+    - logging-loki-gateway
+    - loki
+    - loki-gateway
+    subscriptionName: netobserv-operator 
+  enabled: true
+  scenario:
+    runOperatorsOnInfra: true
+    useStsCreds: true

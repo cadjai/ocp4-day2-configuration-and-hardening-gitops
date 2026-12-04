@@ -1,0 +1,163 @@
+apiVersion: v2
+name: ocp-day2
+description: OCP day-one/two/three cluster configuration (scenario-aware)
+type: application
+version: 1.0.0
+appVersion: "4.x"
+dependencies:
+  - name: iac-serviceaccount
+    version: 1.0.0
+    repository: "file://charts/iac-serviceaccount"
+    condition: iac-serviceaccount.enabled
+  - name: stash-creds
+    version: 1.0.0
+    repository: "file://charts/stash-creds"
+    condition: stash-creds.enabled
+  - name: htpasswd
+    version: 1.0.0
+    repository: "file://charts/htpasswd"
+    condition: htpasswd.enabled
+  - name: cluster-admins
+    version: 1.0.0
+    repository: "file://charts/cluster-admins"
+    condition: cluster-admins.enabled
+  - name: disconnected-olm
+    version: 1.0.0
+    repository: "file://charts/disconnected-olm"
+    condition: disconnected-olm.enabled
+  - name: infra-odf-nodes
+    version: 1.0.0
+    repository: "file://charts/infra-odf-nodes"
+    condition: infra-odf-nodes.enabled
+  - name: olm-operators
+    version: 1.0.0
+    repository: "file://charts/olm-operators"
+    condition: olm-operators.enabled
+  - name: sts-credentials
+    version: 1.0.0
+    repository: "file://charts/sts-credentials"
+    condition: sts-credentials.enabled
+  - name: observability
+    version: 1.0.0
+    repository: "file://charts/observability"
+    condition: observability.enabled
+  - name: infra-placement
+    version: 1.0.0
+    repository: "file://charts/infra-placement"
+    condition: infra-placement.enabled
+  - name: special-workers
+    version: 1.0.0
+    repository: "file://charts/special-workers"
+    condition: special-workers.enabled
+  - name: console-banner
+    version: 1.0.0
+    repository: "file://charts/console-banner"
+    condition: console-banner.enabled
+  - name: devspaces
+    version: 1.0.0
+    repository: "file://charts/devspaces"
+    condition: devspaces.enabled
+  - name: namespace-hardening
+    version: 1.0.0
+    repository: "file://charts/namespace-hardening"
+    condition: namespace-hardening.enabled
+  - name: chronyd
+    version: 1.0.0
+    repository: "file://charts/chronyd"
+    condition: chronyd.enabled
+  - name: oauth-timeouts
+    version: 1.0.0
+    repository: "file://charts/oauth-timeouts"
+    condition: oauth-timeouts.enabled
+  - name: node-resource
+    version: 1.0.0
+    repository: "file://charts/node-resource"
+    condition: node-resource.enabled
+  - name: cluster-resource-override
+    version: 1.0.0
+    repository: "file://charts/cluster-resource-override"
+    condition: cluster-resource-override.enabled
+  - name: motd
+    version: 1.0.0
+    repository: "file://charts/motd"
+    condition: motd.enabled
+  - name: kubeletconfig
+    version: 1.0.0
+    repository: "file://charts/kubeletconfig"
+    condition: kubeletconfig.enabled
+  - name: installplan-manual
+    version: 1.0.0
+    repository: "file://charts/installplan-manual"
+    condition: installplan-manual.enabled
+  - name: devspaces-ns
+    version: 1.0.0
+    repository: "file://charts/devspaces-ns"
+    condition: devspaces-ns.enabled
+  - name: kyverno
+    version: 1.0.0
+    repository: "file://charts/kyverno"
+    condition: kyverno.enabled
+  - name: openshift-gitops
+    version: 1.0.0
+    repository: "file://charts/openshift-gitops"
+    condition: openshift-gitops.enabled
+  - name: gpu-operators
+    version: 1.0.0
+    repository: "file://charts/gpu-operators"
+    condition: gpu-operators.enabled
+  - name: autoscaler
+    version: 1.0.0
+    repository: "file://charts/autoscaler"
+    condition: autoscaler.enabled
+  - name: clap-off
+    version: 1.0.0
+    repository: "file://charts/clap-off"
+    condition: clap-off.enabled
+  - name: aap
+    version: 1.0.0
+    repository: "file://charts/aap"
+    condition: aap.enabled
+  - name: core-user-mc
+    version: 1.0.0
+    repository: "file://charts/core-user-mc"
+    condition: core-user-mc.enabled
+  - name: custom-certificates
+    version: 1.0.0
+    repository: "file://charts/custom-certificates"
+    condition: custom-certificates.enabled
+  - name: misc-configs
+    version: 1.0.0
+    repository: "file://charts/misc-configs"
+    condition: misc-configs.enabled
+  - name: acm-join
+    version: 1.0.0
+    repository: "file://charts/acm-join"
+    condition: acm-join.enabled
+  - name: apiserver
+    version: 1.0.0
+    repository: "file://charts/apiserver"
+    condition: apiserver.enabled
+  - name: audit-log-policy
+    version: 1.0.0
+    repository: "file://charts/audit-log-policy"
+    condition: audit-log-policy.enabled
+  - name: compliance-scans
+    version: 1.0.0
+    repository: "file://charts/compliance-scans"
+    condition: compliance-scans.enabled
+  - name: auditd-rules
+    version: 1.0.0
+    repository: "file://charts/auditd-rules"
+    condition: auditd-rules.enabled
+  - name: allowed-registries
+    version: 1.0.0
+    repository: "file://charts/allowed-registries"
+    condition: allowed-registries.enabled
+  - name: file-integrity-aide
+    version: 1.0.0
+    repository: "file://charts/file-integrity-aide"
+    condition: file-integrity-aide.enabled
+  - name: remove-kubeadmin
+    version: 1.0.0
+    repository: "file://charts/remove-kubeadmin"
+    condition: remove-kubeadmin.enabled

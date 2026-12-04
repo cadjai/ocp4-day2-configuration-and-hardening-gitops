@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.namespace | default "openshift-devspaces" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+{{- if (.Values.cheCluster) }}
+---
+apiVersion: org.eclipse.che/v2
+kind: CheCluster
+metadata:
+  name: {{ (.Values.cheCluster).name | default "devspaces" }}
+  namespace: {{ .Values.namespace | default "openshift-devspaces" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml (.Values.cheCluster).spec | nindent 2 }}
+{{- end }}

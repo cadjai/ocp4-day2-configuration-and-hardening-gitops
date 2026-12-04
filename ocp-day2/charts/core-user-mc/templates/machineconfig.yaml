@@ -1,0 +1,25 @@
+{{- if or .Values.passwordHash .Values.existingSecret }}
+{{- $hash := .Values.passwordHash -}}
+{{- range .Values.nodeRoles }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  name: 99-{{ . }}-core-user-pass-conf
+  labels:
+    machineconfiguration.openshift.io/role: {{ . }}
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  config:
+    ignition:
+      version: 3.4.0
+    passwd:
+      users:
+        - name: core
+          passwordHash: {{ $hash | quote }}
+{{- end }}
+{{- else }}
+# passwordHash or existingSecret required — no MachineConfig rendered
+{{- end }}

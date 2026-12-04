@@ -1,0 +1,6 @@
+apiVersion: v2
+name: core-user-mc
+description: MachineConfig for core user password login
+type: application
+version: 1.0.0
+appVersion: "4.22"

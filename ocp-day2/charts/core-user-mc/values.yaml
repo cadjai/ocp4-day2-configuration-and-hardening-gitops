@@ -1,0 +1,41 @@
+enabled: true
+existingSecret: ''
+existingSecretKey: passwordHash
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+job:
+  enabled: false
+  env:
+    NODE_ROLES: master worker
+    SECRET_KEY: passwordHash
+  existingSecret: ''
+  namespace: openshift-gitops
+nameOverride: ''
+nodeRoles:
+- master
+- worker
+passwordHash: ''
+scenario: *id001
+syncWave: '10'

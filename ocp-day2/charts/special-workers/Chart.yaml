@@ -1,0 +1,6 @@
+apiVersion: v2
+name: special-workers
+description: Day-two chart from 10-post-deploy-configure-special-worker-nodes.yml (low)
+type: application
+version: 1.0.0
+appVersion: "4.22"

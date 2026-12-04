@@ -1,0 +1,41 @@
+banners:
+- banner_background_color: '#006400'
+  banner_color: '#ffffff'
+  banner_link: ''
+  banner_location: BannerTopBottom
+  banner_name: aa-classification-banner-top-bottom
+  banner_text: Example classification banner text
+- banner_background_color: '#006400'
+  banner_color: '#ffffff'
+  banner_link: ''
+  banner_location: BannerTop
+  banner_name: bb-clustername-banner-top
+  banner_text: Platform - EXAMPLE-CLUSTER - 4.x.y
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+nameOverride: ''
+scenario: *id001
+syncWave: '10'

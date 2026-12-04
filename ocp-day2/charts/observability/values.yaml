@@ -1,0 +1,48 @@
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+job:
+  backoffLimit: 3
+  enabled: false
+  env: {}
+  existingSecret: ''
+  namespace: openshift-gitops
+  script: ''
+  ttlSecondsAfterFinished: 600
+logging:
+  enabled: true
+  lokiSize: 1x.extra-small
+  lokiStackName: logging-loki
+  namespace: openshift-logging
+  storageClassName: gp3-csi
+  storageSecret: logging-loki-s3
+monitoring:
+  enableUserWorkload: true
+  prometheusStorage: 400Gi
+  retention: 60d
+  storageClassName: gp3-csi
+nameOverride: ''
+scenario: *id001
+syncWave: '6'

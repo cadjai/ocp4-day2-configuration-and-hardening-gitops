@@ -1,0 +1,6 @@
+apiVersion: v2
+name: disconnected-olm
+description: Day-two chart from 02-post-deploy-disconnected-olm.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

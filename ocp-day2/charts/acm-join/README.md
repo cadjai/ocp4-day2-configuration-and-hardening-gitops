@@ -1,0 +1,1 @@
+Source: cluster_post-install_day_two/32-post-deploy-join-cluster-to-management-hub.yml\nTier: low\n

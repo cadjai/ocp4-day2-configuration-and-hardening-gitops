@@ -1,0 +1,21 @@
+{{- range .Values.banners }}
+---
+apiVersion: console.openshift.io/v1
+kind: ConsoleNotification
+metadata:
+  name: {{ .banner_name }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  backgroundColor: {{ .banner_background_color | quote }}
+  color: {{ .banner_color | quote }}
+  location: {{ .banner_location | quote }}
+  text: {{ .banner_text | quote }}
+  {{- if .banner_link }}
+  link:
+    href: {{ .banner_link | quote }}
+    text: {{ .banner_link_text | default "info" | quote }}
+  {{- end }}
+{{- end }}

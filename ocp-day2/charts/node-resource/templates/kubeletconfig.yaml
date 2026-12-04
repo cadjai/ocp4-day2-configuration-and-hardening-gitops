@@ -1,0 +1,27 @@
+{{- if or .Values.applyManualResourceAllocation .Values.configureCpuMgr }}
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: node-resource-allocation-{{ .Values.nodeRole }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/{{ .Values.nodeRole }}: ""
+  kubeletConfig:
+    {{- if .Values.configureCpuMgr }}
+    cpuManagerPolicy: {{ .Values.cpuManagerPolicy | quote }}
+    cpuManagerReconcilePeriod: 5s
+    {{- end }}
+    {{- if .Values.applyManualResourceAllocation }}
+    kubeReserved:
+      cpu: {{ .Values.kubeReserved.cpu | quote }}
+      memory: {{ .Values.kubeReserved.memory | quote }}
+    systemReserved:
+      cpu: {{ .Values.systemReserved.cpu | quote }}
+      memory: {{ .Values.systemReserved.memory | quote }}
+    {{- end }}
+{{- end }}

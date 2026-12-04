@@ -1,0 +1,19 @@
+apiVersion: config.openshift.io/v1
+kind: Image
+metadata:
+  name: cluster
+  annotations:
+    release.openshift.io/create-only: "true"
+    {{- include "chart.syncWave" . | nindent 4 }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+spec:
+  {{- if .Values.additionalTrustedCA }}
+  additionalTrustedCA:
+    name: {{ .Values.additionalTrustedCA | quote }}
+  {{- end }}
+  allowedRegistriesForImport:
+    {{- toYaml .Values.allowedRegistriesForImport | nindent 4 }}
+  registrySources:
+    allowedRegistries:
+      {{- toYaml .Values.allowedRegistries | nindent 6 }}

@@ -1,0 +1,30 @@
+{{- /*
+When useStsCreds=true, emit Subscription patches for components with patchSubscription.
+NOTE: Prefer setting sts.roleArn on day2-05 operators so a single Subscription owns both infra+STS config.
+This template is a fallback for components not managed by day2-05.
+*/ -}}
+{{- if eq (include "scenario.useStsCreds" . | toString) "true" }}
+{{- range $comp := .Values.components }}
+{{- if and $comp.patchSubscription $comp.roleArn $comp.subscriptionName }}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: {{ $comp.subscriptionName }}
+  namespace: {{ $comp.namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+    day2.platform.io/sts-env: "true"
+spec:
+  channel: {{ $comp.channel | default "stable" | quote }}
+  name: {{ $comp.subscriptionName }}
+  installPlanApproval: {{ $comp.installPlanApproval | default "Manual" }}
+  source: {{ $comp.catalogName | default "redhat-operators" }}
+  sourceNamespace: openshift-marketplace
+  {{- $op := dict "sts" (dict "roleArn" $comp.roleArn) "tolerationKey" ($comp.tolerationKey | default "") }}
+  {{- include "subscription.config" (dict "root" $ "operator" $op) | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,14 @@
+{{- if .Values.proxy.enabled }}
+apiVersion: config.openshift.io/v1
+kind: Proxy
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+    argocd.argoproj.io/sync-options: ServerSideApply=true
+spec:
+  trustedCA:
+    name: {{ .Values.proxy.trustedCAConfigMap | quote }}
+{{- end }}

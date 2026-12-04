@@ -1,0 +1,57 @@
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+job:
+  backoffLimit: 3
+  enabled: true
+  env:
+    INFRA_LABEL: infra
+    TAINT_VALUE: reserved
+  existingSecret: ''
+  namespace: openshift-gitops
+  script: '#!/bin/bash
+
+    set -euo pipefail
+
+    INFRA_LABEL=${INFRA_LABEL:-infra}; TAINT_VALUE=${TAINT_VALUE:-reserved}
+
+    if [[ "${RUN_ON_INFRA:-true}" != "true" ]]; then echo skip infra placement; exit
+    0; fi
+
+    for n in $(oc get nodes -l node-role.kubernetes.io/${INFRA_LABEL}= -o name); do
+    oc adm taint node ${n##*/} ${INFRA_LABEL}=${TAINT_VALUE}:NoSchedule --overwrite
+    || true; done
+
+    oc patch configs.imageregistry.operator.openshift.io/cluster --type merge -p "{\"spec\":{\"nodeSelector\":{\"node-role.kubernetes.io/${INFRA_LABEL}\":\"\"},\"tolerations\":[{\"effect\":\"NoSchedule\",\"key\":\"${INFRA_LABEL}\",\"value\":\"${TAINT_VALUE}\"}]}}"
+    || true
+
+    '
+  ttlSecondsAfterFinished: 600
+manageIngressController: true
+manageMonitoring: true
+manageRegistry: true
+nameOverride: ''
+scenario: *id001
+syncWave: '7'

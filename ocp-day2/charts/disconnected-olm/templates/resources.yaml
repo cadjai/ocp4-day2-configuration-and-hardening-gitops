@@ -1,0 +1,58 @@
+apiVersion: config.openshift.io/v1
+kind: OperatorHub
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  disableAllDefaultSources: {{ .Values.disableAllDefaultSources | default true }}
+{{- range .Values.catalogSources }}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace | default "openshift-marketplace" }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  sourceType: {{ .sourceType | default "grpc" }}
+  image: {{ .image | quote }}
+  displayName: {{ .displayName | default .name | quote }}
+  publisher: {{ .publisher | default "DPAAS" | quote }}
+  {{- if .updateStrategy }}
+  updateStrategy:
+    {{ .updateStrategy | toYaml | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- range .Values.imageDigestMirrorSets }}
+---
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  imageDigestMirrors:
+    {{- toYaml .mirrors | nindent 4 }}
+{{- end }}
+{{- if .Values.samplesRemoved }}
+---
+apiVersion: samples.operator.openshift.io/v1
+kind: Config
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  managementState: Removed
+{{- end }}

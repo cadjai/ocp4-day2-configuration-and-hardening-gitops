@@ -1,0 +1,21 @@
+{{- if and .Values.proxy.enabled (or .Values.proxy.enableCAInjection .Values.proxy.createTrustedCAConfigMap) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.proxy.trustedCAConfigMap | quote }}
+  namespace: openshift-config
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+    {{- if .Values.proxy.enableCAInjection }}
+    config.openshift.io/inject-trusted-cabundle: "true"
+    {{- end }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+{{- if and .Values.proxy.createTrustedCAConfigMap (not .Values.proxy.enableCAInjection) (.Values.proxy.caBundle | default "") }}
+data:
+  ca-bundle.crt: |
+{{ .Values.proxy.caBundle | indent 4 }}
+{{- else }}
+data: {}
+{{- end }}
+{{- end }}

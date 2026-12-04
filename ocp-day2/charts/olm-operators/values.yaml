@@ -1,0 +1,562 @@
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+installPlanApproval: Manual
+job:
+  backoffLimit: 3
+  enabled: true
+  env:
+    CONSOLE_PLUGINS: ''
+  existingSecret: ''
+  namespace: openshift-gitops
+  script: '#!/bin/bash
+
+    set -euo pipefail
+
+    echo waiting for CSVs / enabling console plugins
+
+    for p in ${CONSOLE_PLUGINS:-}; do oc patch console.operator cluster --type json
+    -p "[{\"op\":\"add\",\"path\":\"/spec/plugins/-\",\"value\":\"$p\"}]" 2>/dev/null
+    || true; done
+
+    '
+  ttlSecondsAfterFinished: 600
+nameOverride: ''
+operators:
+- catalogName: custom-openshift-cert-manager-operator
+  channel: stable-v1
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: openshift-cert-manager-operator-group
+  name: openshift-cert-manager-operator
+  namespace: cert-manager-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: openshift-cert-manager-operator
+  targetNamespace: all
+- catalogName: custom-cincinnati-operator
+  channel: v1
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: openshift-update-service-group
+  name: cincinnati-operator
+  namespace: openshift-update-service
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: cincinnati-operator
+  targetNamespace: openshift-update-service
+- catalogName: custom-cluster-logging
+  channel: stable-6.5
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: cluster-logging-operator-group
+  name: cluster-logging
+  namespace: openshift-logging
+  startingCSV: cluster-logging.v6.5.0
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: cluster-logging
+  targetNamespace: openshift-logging
+- catalogName: custom-clusterresourceoverride
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: clusterresourceoverride-group
+  name: clusterresourceoverride
+  namespace: clusterresourceoverride-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: clusterresourceoverride
+  targetNamespace: clusterresourceoverride-operator
+- catalogName: custom-compliance-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: compliance-operator-group
+  name: compliance-operator
+  namespace: openshift-compliance
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: compliance-operator
+  targetNamespace: openshift-compliance
+- catalogName: custom-devspaces
+  channel: stable
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: devspaces-group
+  name: devspaces
+  namespace: openshift-operators
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: devspaces
+  targetNamespace: ''
+- catalogName: custom-devworkspace-operator
+  channel: fast
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: devworkspace-operator-group
+  name: devworkspace-operator
+  namespace: openshift-operators
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: devworkspace-operator
+  targetNamespace: ''
+- catalogName: custom-elasticsearch-eck-operator-certified
+  channel: stable
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: elasticsearch-eck-operator-certified-group
+  name: elasticsearch-eck-operator-certified
+  namespace: openshift-operators
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: elasticsearch-eck-operator-certified
+  targetNamespace: ''
+- catalogName: custom-file-integrity-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: file-integrity-operator-group
+  name: file-integrity-operator
+  namespace: openshift-file-integrity
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: file-integrity-operator
+  targetNamespace: openshift-file-integrity
+- catalogName: custom-gitlab-operator-kubernetes
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: gitlab-operator-kubernetes-group
+  name: gitlab-operator-kubernetes
+  namespace: gitlab-system
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: gitlab-operator-kubernetes
+  targetNamespace: gitlab-system
+- catalogName: custom-gitlab-runner-operator
+  channel: stable
+  createNamespace: false
+  createOperatorGroup: true
+  deploy: true
+  groupName: gitlab-runner-operator-group
+  name: gitlab-runner-operator
+  namespace: openshift-operators
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: gitlab-runner-operator
+  targetNamespace: ''
+- catalogName: custom-gpu-operator-certified
+  channel: v26.3
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: gpu-operator-certified-group
+  name: gpu-operator-certified
+  namespace: nvidia-gpu-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: gpu-operator-certified
+  targetNamespace: nvidia-gpu-operator
+- catalogName: custom-group-sync-operator
+  channel: alpha
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: group-sync-operator-group
+  name: group-sync-operator
+  namespace: group-sync-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: group-sync-operator
+  targetNamespace: group-sync-operator
+- catalogName: custom-local-storage-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: local-storage-operator-group
+  name: local-storage-operator
+  namespace: openshift-local-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: local-storage-operator
+  targetNamespace: openshift-local-storage
+- catalogName: custom-nfd
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: nfd-group
+  name: nfd
+  namespace: openshift-nfd
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: nfd
+  targetNamespace: openshift-nfd
+- catalogName: custom-ocs-operator
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: ocs-operator-group
+  name: ocs-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: ocs-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-odf-operator
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: odf-operator-group
+  name: odf-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: odf-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-mcg-operator
+  channel: stable-4.21
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: mcg-operator-group
+  name: mcg-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: mcg-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-odf-csi-addons-operator
+  channel: stable-4.21
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: odf-csi-addons-operator-group
+  name: odf-csi-addons-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: odf-csi-addons-operator
+  subscriptionLabel: operators.coreos.com/odf-csi-addons-operator.openshift-storage
+  targetNamespace: openshift-storage
+  tolerationKey: node.ocs.openshift.io/storage
+- catalogName: custom-ocs-client-operator
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: ocs-client-operator-group
+  name: ocs-client-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: ocs-client-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-odf-prometheus-operator
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: odf-prometheus-operator-group
+  name: odf-prometheus-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: odf-prometheus-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-recipe
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: recipe-group
+  name: recipe
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: recipe
+  targetNamespace: openshift-storage
+- catalogName: custom-rook-ceph-operator
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: rook-ceph-operator-group
+  name: rook-ceph-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: rook-ceph-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-cephcsi-operator
+  channel: stable-4.21
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: cephcsi-operator-group
+  name: cephcsi-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: cephcsi-operator
+  subscriptionLabel: operators.coreos.com/cephcsi-operator.openshift-storage
+  targetNamespace: openshift-storage
+  tolerationKey: node.ocs.openshift.io/storage
+- catalogName: custom-odf-dependencies
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: odf-dependencies-group
+  name: odf-dependencies
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: odf-dependencies
+  targetNamespace: openshift-storage
+- catalogName: custom-odf-external-snapshotter-operator
+  channel: stable-4.21
+  createNamespace: true
+  createOperatorGroup: false
+  deploy: true
+  groupName: odf-external-snapshotter-operator-group
+  name: odf-external-snapshotter-operator
+  namespace: openshift-storage
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: odf-external-snapshotter-operator
+  targetNamespace: openshift-storage
+- catalogName: custom-openshift-gitops-operator
+  channel: latest
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: openshift-gitops-operator-group
+  name: openshift-gitops-operator
+  namespace: openshift-gitops-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: openshift-gitops-operator
+  targetNamespace: ''
+- catalogName: custom-vertical-pod-autoscaler
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: vertical-pod-autoscaler-group
+  name: vertical-pod-autoscaler
+  namespace: openshift-vertical-pod-autoscaler
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: vertical-pod-autoscaler
+  targetNamespace: openshift-vertical-pod-autoscaler
+- catalogName: custom-web-terminal
+  channel: fast
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: web-terminal-group
+  name: web-terminal
+  namespace: openshift-operators
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: web-terminal
+  targetNamespace: ''
+- catalogName: custom-loki-operator
+  channel: stable-6.5
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: loki-operator-group
+  name: loki-operator
+  namespace: openshift-operators-redhat
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: loki-operator
+  targetNamespace: all
+- catalogName: custom-netobserv-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: netobserv-operator-group
+  name: netobserv-operator
+  namespace: openshift-netobserv-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: netobserv-operator
+  targetNamespace: all
+- catalogName: custom-crunchy-postgres-operator
+  channel: v5
+  createNamespace: false
+  createOperatorGroup: false
+  deploy: true
+  groupName: crunchy-postgres-operator-group
+  name: crunchy-postgres-operator
+  namespace: openshift-operators
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: crunchy-postgres-operator
+  targetNamespace: ''
+- catalogName: custom-tempo-product
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: tempo-product-group
+  name: tempo-product
+  namespace: openshift-tempo-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: tempo-product
+  targetNamespace: all
+- catalogName: custom-costmanagement-metrics-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: costmanagement-metrics-operator-group
+  name: costmanagement-metrics-operator
+  namespace: costmanagement-metrics-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: costmanagement-metrics-operator
+  targetNamespace: costmanagement-metrics-operator
+- catalogName: custom-openshift-custom-metrics-autoscaler-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: openshift-custom-metrics-autoscaler-operator-group
+  name: openshift-custom-metrics-autoscaler-operator
+  namespace: openshift-keda
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: openshift-custom-metrics-autoscaler-operator
+  targetNamespace: openshift-keda
+- catalogName: custom-cluster-observability-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: cluster-observability-operator-group
+  name: cluster-observability-operator
+  namespace: openshift-cluster-observability-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: cluster-observability-operator
+  targetNamespace: all
+- catalogName: custom-openshift-external-secrets-operator
+  channel: stable-v1
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: openshift-external-secrets-operator-group
+  name: openshift-external-secrets-operator
+  namespace: external-secrets-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: openshift-external-secrets-operator
+  targetNamespace: all
+- catalogName: custom-opentelemetry-product
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: opentelemetry-product-group
+  name: opentelemetry-product
+  namespace: openshift-opentelemetry-operator
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: opentelemetry-product
+  targetNamespace: all
+- catalogName: custom-aws-efs-csi-driver-operator
+  channel: stable
+  createNamespace: true
+  createOperatorGroup: true
+  deploy: true
+  groupName: aws-efs-csi-driver-operator-group
+  name: aws-efs-csi-driver-operator
+  namespace: openshift-cluster-csi-drivers
+  sts:
+    enabled: false
+    roleArn: ''
+    subscriptionName: aws-efs-csi-driver-operator
+  targetNamespace: all
+operatorsStsOverrides: {}
+scenario: *id001
+syncWave: '5'

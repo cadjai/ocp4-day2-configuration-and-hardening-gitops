@@ -1,0 +1,6 @@
+apiVersion: v2
+name: sts-credentials
+description: STS SA annotations, cloud-cred secrets, optional Subscription ROLEARN
+type: application
+version: 1.0.0
+appVersion: "4.22"

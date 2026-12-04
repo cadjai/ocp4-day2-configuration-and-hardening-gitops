@@ -1,0 +1,6 @@
+apiVersion: v2
+name: installplan-manual
+description: Day-two chart from 19-post-deploy-set-installplan-to-manual-on-olm-operators.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

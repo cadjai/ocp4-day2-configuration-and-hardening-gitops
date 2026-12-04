@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gpu-operators
+description: Day-two chart from post-deploy-configure-gpu-operators.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

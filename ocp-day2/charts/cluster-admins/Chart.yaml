@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cluster-admins
+description: Day-two chart from 01-post-deploy-configure-cluster-admins.yml (low)
+type: application
+version: 1.0.0
+appVersion: "4.22"

@@ -1,0 +1,44 @@
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+nameOverride: ''
+oauth:
+  accessTokenInactivityTimeout: 10m
+  accessTokenMaxAgeSeconds: 28000
+oauthClients:
+- accessTokenInactivityTimeoutSeconds: 600
+  accessTokenMaxAgeSeconds: 28000
+  name: console
+  update: true
+- accessTokenInactivityTimeoutSeconds: 600
+  accessTokenMaxAgeSeconds: 28000
+  name: openshift-browser-client
+  update: true
+- accessTokenInactivityTimeoutSeconds: 600
+  accessTokenMaxAgeSeconds: 28000
+  name: openshift-challenging-client
+  update: true
+scenario: *id001
+syncWave: '10'

@@ -1,0 +1,61 @@
+compliance-scans:
+  enableAutoRemediate: false
+  scenario:
+    enableAutoRemediate: false
+global:
+  scenario:
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    auditLogProfile: WriteRequestBodies
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureFileIntegrityAide: true
+    configureStsComponents: false
+    copyToS3: true
+    deployInfraNodes: true
+    deployOdfNodes: true
+    enableAutoRemediate: false
+    etcdEncryption: aesgcm
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    removeKubeadmin: false
+    runOperatorsOnInfra: true
+    skipBootstrapArtifacts: false
+    updateClapOff: true
+    useStsCreds: false
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  auditLogProfile: WriteRequestBodies
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureFileIntegrityAide: true
+  configureStsComponents: false
+  copyToS3: true
+  deployInfraNodes: true
+  deployOdfNodes: true
+  enableAutoRemediate: false
+  etcdEncryption: aesgcm
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  removeKubeadmin: false
+  runOperatorsOnInfra: true
+  skipBootstrapArtifacts: false
+  updateClapOff: true
+  useStsCreds: false

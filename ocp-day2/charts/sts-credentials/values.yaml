@@ -1,0 +1,95 @@
+components:
+- cloudCredentialSecret: openshift-aws-efs-csi-driver
+  name: openshift-aws-efs-csi-driver
+  namespace: openshift-cluster-csi-drivers
+  patchSubscription: true
+  roleArn: ''
+  serviceAccounts:
+  - aws-efs-csi-driver-operator
+  - aws-efs-csi-driver-controller-sa
+  subscriptionName: aws-efs-csi-driver-operator
+- cloudCredentialSecret: openshift-storage-noobaa
+  name: openshift-storage-noobaa
+  namespace: openshift-storage
+  patchSubscription: true
+  roleArn: ''
+  serviceAccounts:
+  - noobaa
+  - noobaa-core
+  - noobaa-endpoint
+  subscriptionName: odf-operator
+- cloudCredentialSecret: aws-tempo-s3-cloud-credentials
+  name: tempo-s3-sts
+  namespace: openshift-tempo
+  patchSubscription: true
+  roleArn: ''
+  serviceAccounts:
+  - tempo-platform-simple-ts
+  - tempo-platform-simple-ts-query-frontend
+  subscriptionName: tempo-product
+- cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
+  name: cluster-logging-lokistack 
+  namespace: openshift-logging
+  patchSubscription: true
+  roleArn: ''
+  serviceAccounts:
+  - cluster-logging-operator
+  - logcollector
+  - logfilesmetricexporter
+  - logging-loki
+  - logging-loki-gateway
+  subscriptionName: cluster-logging
+- cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
+  name: cluster-netobserv-lokistack 
+  namespace: openshift-netobserv-operator 
+  patchSubscription: true
+  roleArn: ''
+  serviceAccounts:
+  - netobserv-controller-manager
+  - logging-loki
+  - logging-loki-gateway
+  - loki
+  - loki-gateway
+  subscriptionName: netobserv-operator
+enabled: false
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+job:
+  backoffLimit: 3
+  enabled: true
+  env: {}
+  existingSecret: ''
+  namespace: openshift-gitops
+  script: '#!/bin/bash
+
+    set -euo pipefail
+
+    echo STS declarative resources applied; optional live subscription patch if needed
+
+    '
+  ttlSecondsAfterFinished: 600
+nameOverride: ''
+scenario: *id001
+syncWave: '5'

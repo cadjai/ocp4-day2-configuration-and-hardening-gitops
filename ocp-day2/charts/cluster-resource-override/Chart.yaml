@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cluster-resource-override
+description: Day-two chart from post-deploy-configure-cluster-resource-override.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

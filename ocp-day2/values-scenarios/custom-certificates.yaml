@@ -1,0 +1,19 @@
+# Enable custom ingress/API TLS + Proxy trustedCA (secrets expected out-of-band by default).
+custom-certificates:
+  enabled: true
+  syncWave: '9'
+  ingress:
+    enabled: true
+    createSecret: false
+    secretName: ingress-secret
+  api:
+    enabled: true
+    createSecret: false
+    manageAPIServer: true
+    secretName: api-secret
+    # apiFQDN: api.example-cluster.example.invalid
+  proxy:
+    enabled: true
+    trustedCAConfigMap: user-ca-bundle
+    enableCAInjection: false
+    createTrustedCAConfigMap: false

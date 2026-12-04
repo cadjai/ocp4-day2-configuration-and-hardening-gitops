@@ -1,0 +1,111 @@
+enableAutoRemediate: true
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    addAideConfigMap: true
+    auditLogProfile: WriteRequestBodies
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureFileIntegrityAide: true
+    configureStsComponents: false
+    copyToS3: true
+    deployInfraNodes: true
+    deployOdfNodes: true
+    enableAutoRemediate: true
+    etcdEncryption: aesgcm
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    ocpReleaseVersion: 4.x.y
+    remediateComplianceScan: false
+    removeKubeadmin: false
+    runOperatorsOnInfra: true
+    skipBootstrapArtifacts: false
+    useStsCreds: false
+image_repo: registry.example.invalid
+nameOverride: ''
+namespace: openshift-compliance
+ocp4TailoredProfile:
+  spec:
+    description: Tailored Profile
+    disableRules:
+    - name: ocp4-configure-network-policies
+      rationale: We don't want compliance-operator to manage network policies.
+    - name: ocp4-configure-network-policies-namespaces
+      rationale: We don't want compliance-operator to manage network policies.
+    - name: ocp4-project-config-and-template-network-policy
+      rationale: We don't want compliance-operator to manage network policies.
+    - name: ocp4-project-template-network-policy
+      rationale: We don't want compliance-operator to manage network policies.
+    - name: ocp4-configure-network-policies-hypershift-hosted
+      rationale: We don't want compliance-operator to manage network policies.
+    - name: ocp4-project-config-has-template
+      rationale: We don't want compliance-operator to manage these resources.
+    - name: ocp4-configure-appropriate-network-policies
+      rationale: We don't want compliance-operator to manage these resources.
+    - name: ocp4-classification-banner
+      rationale: We have consolebanners enabled on all clusters, however not with
+        the naming convention this rule wants. This rule reports a false negative.
+    extends: ocp4-stig
+    setValues:
+    - name: ocp4-var-oauth-inactivity-timeout
+      rationale: We extend out session timeouts to 1800s per ML
+      value: 10m
+    - name: ocp4-var-access-token-inactivity-timeout-seconds
+      rationale: We extend out session timeouts to 1800s per ML
+      value: 1800s
+    title: OCP4 STIG Tailored Profile
+rawResultNodeRole: worker
+rhcos4TailoredProfile:
+  spec:
+    description: Tailored profile
+    disableRules:
+    - name: rhcos4-usbguard-allow-hid-and-hub
+      rationale: We don't want usbguard enabled/installed.
+    - name: rhcos4-service-usbguard-enabled
+      rationale: We don't want usbguard enabled/installed.
+    - name: rhcos4-package-usbguard-installed
+      rationale: We don't want usbguard enabled/installed.
+    - name: rhcos4-configure-usbguard-auditbackend
+      rationale: We don't want usbguard enabled/installed.
+    - name: rhcos4-service-sshd-disabled
+      rationale: sshd needs to be enabled on master nodes.
+    extends: rhcos4-stig
+    title: RHCOS4 STIG tailored profile
+roles:
+- worker
+- master
+scanSettingBindings:
+- metadata:
+    name: disa-ocp4-stig
+  profiles:
+  - apiGroup: compliance.openshift.io/v1alpha1
+    kind: TailoredProfile
+    name: ocp4-stig
+  settingsRef:
+    apiGroup: compliance.openshift.io/v1alpha1
+    kind: ScanSetting
+    name: disa-stig-auto-apply
+- metadata:
+    name: disa-rhcos4-stig
+  profiles:
+  - apiGroup: compliance.openshift.io/v1alpha1
+    kind: TailoredProfile
+    name: rhcos4-stig
+  settingsRef:
+    apiGroup: compliance.openshift.io/v1alpha1
+    kind: ScanSetting
+    name: disa-stig-auto-apply
+- metadata:
+    name: disa-ocp4-stig-node
+  profiles: null
+  settingsRef:
+    apiGroup: compliance.openshift.io/v1alpha1
+    kind: ScanSetting
+    name: disa-stig-auto-apply
+scanSettingName: disa-stig-auto-apply
+scenario: *id001
+schedule: 0 1 * * *
+storageClassName: gp3-csi
+syncWave: '21'

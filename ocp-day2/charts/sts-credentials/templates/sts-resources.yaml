@@ -1,0 +1,41 @@
+{{- if eq (include "scenario.useStsCreds" . | toString) "true" }}
+{{- range $comp := .Values.components }}
+{{- $role := $comp.roleArn | default "" }}
+{{- if $role }}
+{{- range $sa := $comp.serviceAccounts }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $sa }}
+  namespace: {{ $comp.namespace }}
+  annotations:
+    eks.amazonaws.com/role-arn: {{ $role | quote }}
+    {{- include "chart.syncWave" $ | nindent 4 }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+{{- end }}
+{{- if $comp.cloudCredentialSecret }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $comp.cloudCredentialSecret }}
+  namespace: {{ $comp.namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+type: Opaque
+stringData:
+  credentials: |
+    [default]
+    sts_regional_endpoints = regional
+    role_arn = {{ $role }}
+    web_identity_token_file = /var/run/secrets/openshift/serviceaccount/token
+{{- end }}
+{{- end }}
+{{- end }}
+{{- else }}
+{{- /* scenario.useStsCreds=false — omit STS resources */ -}}
+{{- end }}

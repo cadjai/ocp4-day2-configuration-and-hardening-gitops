@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kyverno
+description: Day-two chart from 25-post-deploy-install-kyverno-operator.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

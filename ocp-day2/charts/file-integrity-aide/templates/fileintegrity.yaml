@@ -1,0 +1,37 @@
+{{- if eq (include "scenario.configureFileIntegrityAide" . | toString) "true" }}
+{{- if .Values.createAideConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.aideConfigMap }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+data:
+  {{ .Values.aideConfigKey }}: |
+{{ .Values.aideConf | indent 4 }}
+---
+{{- end }}
+apiVersion: fileintegrity.openshift.io/v1alpha1
+kind: FileIntegrity
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  tolerations:
+    - operator: Exists
+  config:
+    name: {{ .Values.aideConfigMap | quote }}
+    namespace: {{ .Values.namespace | quote }}
+    key: {{ .Values.aideConfigKey | quote }}
+    gracePeriod: {{ .Values.gracePeriod }}
+    maxBackups: {{ .Values.maxBackups }}
+    initialDelay: {{ .Values.initialDelay }}
+  debug: false
+{{- end }}

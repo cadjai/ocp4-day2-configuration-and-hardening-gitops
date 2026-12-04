@@ -1,0 +1,15 @@
+{{- range .Values.oauthClients }}
+{{- if .update | default true }}
+---
+apiVersion: oauth.openshift.io/v1
+kind: OAuthClient
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+accessTokenInactivityTimeoutSeconds: {{ .accessTokenInactivityTimeoutSeconds }}
+accessTokenMaxAgeSeconds: {{ .accessTokenMaxAgeSeconds }}
+{{- end }}
+{{- end }}

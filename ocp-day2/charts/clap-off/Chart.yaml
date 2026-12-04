@@ -1,0 +1,6 @@
+apiVersion: v2
+name: clap-off
+description: Day-two chart from 28-post-deploy-update-clap-off-tags.yml (low)
+type: application
+version: 1.0.0
+appVersion: "4.22"

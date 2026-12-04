@@ -1,0 +1,6 @@
+apiVersion: v2
+name: infra-odf-nodes
+description: Day-two chart from 04-post-deploy-infra-and-odf-nodes.yml (low)
+type: application
+version: 1.0.0
+appVersion: "4.22"

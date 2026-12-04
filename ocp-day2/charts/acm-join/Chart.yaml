@@ -1,0 +1,6 @@
+apiVersion: v2
+name: acm-join
+description: Day-two chart from 32-post-deploy-join-cluster-to-management-hub.yml (low)
+type: application
+version: 1.0.0
+appVersion: "4.22"

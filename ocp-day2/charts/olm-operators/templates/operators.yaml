@@ -1,0 +1,65 @@
+{{- range .Values.operators }}
+{{- if .deploy | default true }}
+{{- $overrides := $.Values.operatorsStsOverrides | default dict }}
+{{- $op := . }}
+{{- if hasKey $overrides .name }}
+{{- $_ := set $op "sts" (dict "roleArn" (index $overrides .name)) }}
+{{- end }}
+{{- if .createNamespace | default false }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+    openshift.io/cluster-monitoring: "true"
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+    openshift.io/node-selector: ""
+{{- end }}
+{{- if .createOperatorGroup | default false }}
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: {{ .groupName | default (printf "%s-group" .name) }}
+  namespace: {{ .namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  {{- $tn := .targetNamespace | default "" | toString }}
+  {{- if eq $tn "all" }}
+  targetNamespaces: []
+  {{- else if ne $tn "" }}
+  targetNamespaces:
+    - {{ $tn }}
+  {{- end }}
+{{- end }}
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: {{ .name }}
+  namespace: {{ .namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+    {{- if .subscriptionLabel }}
+    {{ .subscriptionLabel }}: ""
+    {{- end }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  channel: {{ .channel | default "stable" | quote }}
+  name: {{ .name }}
+  installPlanApproval: {{ .installPlanApproval | default $.Values.installPlanApproval | default "Manual" }}
+  source: {{ .catalogName | default "redhat-operators" }}
+  sourceNamespace: {{ .sourceNamespace | default "openshift-marketplace" }}
+  {{- if .startingCSV }}
+  startingCSV: {{ .startingCSV }}
+  {{- end }}
+  {{- include "subscription.config" (dict "root" $ "operator" $op) | nindent 2 }}
+{{- end }}
+{{- end }}

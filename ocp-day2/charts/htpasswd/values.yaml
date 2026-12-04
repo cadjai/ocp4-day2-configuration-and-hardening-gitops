@@ -1,0 +1,40 @@
+enabled: true
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+htpasswdData: ''
+htpasswdSecretName: htpasswd-secret
+image_repo: registry.example.invalid
+job:
+  backoffLimit: 3
+  enabled: true
+  env:
+    HTPASSWD_SECRET: htpasswd-secret
+    IDP_NAME: htpasswd_provider
+  existingSecret: ''
+  namespace: openshift-gitops
+  ttlSecondsAfterFinished: 600
+nameOverride: ''
+oauthIdentityProviders: []
+scenario: *id001
+syncWave: '2'

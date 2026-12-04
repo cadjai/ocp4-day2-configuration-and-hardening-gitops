@@ -1,0 +1,6 @@
+apiVersion: v2
+name: infra-placement
+description: Relocate ingress/registry/monitoring to infra when scenario enables
+type: application
+version: 1.0.0
+appVersion: "4.22"

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: allowed-registries
+description: Image/cluster allowed registries from example-cluster + fabric vars
+type: application
+version: 1.0.0
+appVersion: "4.22"

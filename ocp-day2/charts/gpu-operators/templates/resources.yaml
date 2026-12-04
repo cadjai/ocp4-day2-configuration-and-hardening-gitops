@@ -1,0 +1,39 @@
+{{- if (.Values.nodeFeatureDiscovery) }}
+apiVersion: nfd.openshift.io/v1
+kind: NodeFeatureDiscovery
+metadata:
+  name: {{ (.Values.nodeFeatureDiscovery).name | default "nfd-instance" }}
+  namespace: {{ (.Values.nodeFeatureDiscovery).namespace | default "openshift-nfd" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml ((.Values.nodeFeatureDiscovery).spec | default dict) | nindent 2 }}
+{{- end }}
+{{- if (.Values.clusterPolicy) }}
+---
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: {{ (.Values.clusterPolicy).name | default "gpu-cluster-policy" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml (.Values.clusterPolicy).spec | nindent 2 }}
+{{- end }}
+{{- if (.Values.nvidiaDriver) }}
+---
+apiVersion: nvidia.com/v1alpha1
+kind: NVIDIADriver
+metadata:
+  name: {{ (.Values.nvidiaDriver).name | default "nvidia-driver" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml (.Values.nvidiaDriver).spec | nindent 2 }}
+{{- end }}

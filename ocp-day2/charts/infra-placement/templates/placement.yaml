@@ -1,0 +1,57 @@
+{{- if eq (include "scenario.runOperatorsOnInfra" . | toString) "true" }}
+{{- if .Values.manageMonitoring }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-monitoring-config
+  namespace: openshift-monitoring
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+data:
+  config.yaml: |
+    enableUserWorkload: true
+    alertmanagerMain:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+    prometheusK8s:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+    prometheusOperator:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+    thanosQuerier:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+{{- end }}
+{{- if .Values.manageIngressController }}
+---
+apiVersion: operator.openshift.io/v1
+kind: IngressController
+metadata:
+  name: default
+  namespace: openshift-ingress-operator
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  nodePlacement:
+    nodeSelector:
+      matchLabels:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+    tolerations:
+      {{- include "placement.infraTolerations" . | nindent 6 }}
+{{- end }}
+{{- else }}
+{{- /* runOperatorsOnInfra=false — no infra placement CRs */ -}}
+{{- end }}

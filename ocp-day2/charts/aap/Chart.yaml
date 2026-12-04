@@ -1,0 +1,6 @@
+apiVersion: v2
+name: aap
+description: Day-two chart from 29-post-deploy-configure-aap.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

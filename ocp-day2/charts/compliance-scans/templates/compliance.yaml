@@ -1,0 +1,70 @@
+{{- $auto := false -}}
+{{- if hasKey (.Values.scenario | default dict) "enableAutoRemediate" -}}
+{{- $auto = .Values.scenario.enableAutoRemediate -}}
+{{- else -}}
+{{- $auto = .Values.enableAutoRemediate | default false -}}
+{{- end -}}
+apiVersion: compliance.openshift.io/v1alpha1
+kind: ScanSetting
+metadata:
+  name: {{ .Values.scanSettingName | quote }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+autoUpdateRemediations: {{ $auto }}
+autoApplyRemediations: {{ $auto }}
+rawResultStorage:
+  nodeSelector:
+    node-role.kubernetes.io/{{ .Values.rawResultNodeRole | default "worker" }}: ""
+  storageClassName: {{ .Values.storageClassName | quote }}
+  pvAccessModes:
+    - ReadWriteOnce
+  rotation: 3
+  size: 1Gi
+schedule: {{ .Values.schedule | quote }}
+roles:
+  {{- toYaml .Values.roles | nindent 2 }}
+scanTolerations:
+  - operator: Exists
+---
+apiVersion: compliance.openshift.io/v1alpha1
+kind: TailoredProfile
+metadata:
+  name: ocp4-stig
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml .Values.ocp4TailoredProfile.spec | nindent 2 }}
+---
+apiVersion: compliance.openshift.io/v1alpha1
+kind: TailoredProfile
+metadata:
+  name: rhcos4-stig
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  {{- toYaml .Values.rhcos4TailoredProfile.spec | nindent 2 }}
+{{- range .Values.scanSettingBindings }}
+---
+apiVersion: compliance.openshift.io/v1alpha1
+kind: ScanSettingBinding
+metadata:
+  name: {{ .metadata.name | quote }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+profiles:
+  {{- toYaml .profiles | nindent 2 }}
+settingsRef:
+  {{- toYaml .settingsRef | nindent 2 }}
+{{- end }}

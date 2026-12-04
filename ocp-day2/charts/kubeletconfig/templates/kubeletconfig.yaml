@@ -1,0 +1,42 @@
+{{- range .Values.nodeRoles }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: kubeletconfig-{{ . }}
+  labels:
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  autoSizingReserved: {{ $.Values.autoSizingReserved }}
+  kubeletConfig:
+    containerLogMaxFiles: {{ $.Values.containerLogMaxFiles }}
+    containerLogMaxSize: {{ $.Values.containerLogMaxSize | quote }}
+    evictionHard:
+      imagefs.available: 20%
+      imagefs.inodesFree: 10%
+      memory.available: 1.5Gi
+      nodefs.available: 15%
+      nodefs.inodesFree: 4%
+    evictionPressureTransitionPeriod: 3m
+    evictionSoft:
+      imagefs.available: 20%
+      imagefs.inodesFree: 10%
+      memory.available: 1.5Gi
+      nodefs.available: 15%
+      nodefs.inodesFree: 5%
+    evictionSoftGracePeriod:
+      imagefs.available: 1m30s
+      imagefs.inodesFree: 1m30s
+      memory.available: 1m30s
+      nodefs.available: 1m30s
+      nodefs.inodesFree: 1m30s
+    imageGCHighThresholdPercent: 80
+    imageGCLowThresholdPercent: 60
+    imageMinimumGCAge: 1m
+    protectKernelDefaults: true
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/{{ . }}: ""
+{{- end }}

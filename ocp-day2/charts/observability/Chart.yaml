@@ -1,0 +1,6 @@
+apiVersion: v2
+name: observability
+description: Observability CRs; monitoring placement follows scenario.runOperatorsOnInfra
+type: application
+version: 1.0.0
+appVersion: "4.22"

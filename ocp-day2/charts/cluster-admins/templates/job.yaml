@@ -1,0 +1,73 @@
+{{- if and .Values.job .Values.job.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "chart.name" . }}-script
+  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+data:
+  run.sh: |
+{{- $script := .Values.job.script | default `#!/bin/bash
+set -euo pipefail
+echo "Cluster admin ClusterRoleBindings applied declaratively"
+` }}
+{{- $script | nindent 4 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "chart.name" . }}-job
+  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 600 }}
+  backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "chart.name" . }}
+    spec:
+      restartPolicy: OnFailure
+      serviceAccountName: {{ include "chart.name" . }}-job
+      containers:
+        - name: run
+          image: {{ .Values.job.image | default (printf "%s/openshift/cli:latest" (.Values.global.image_repo | default .Values.image_repo | default "registry.example.invalid")) }}
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/bash", "/scripts/run.sh"]
+          env:
+            {{- range $k, $v := .Values.job.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- with .Values.job.existingSecret }}
+            - name: SECRET_NAME
+              value: {{ . | quote }}
+            {{- end }}
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+          {{- with .Values.job.existingSecret }}
+            - name: creds
+              mountPath: /creds
+              readOnly: true
+          {{- end }}
+      volumes:
+        - name: scripts
+          configMap:
+            name: {{ include "chart.name" . }}-script
+            defaultMode: 0755
+        {{- with .Values.job.existingSecret }}
+        - name: creds
+          secret:
+            secretName: {{ . }}
+        {{- end }}
+{{- end }}

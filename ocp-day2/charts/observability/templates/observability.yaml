@@ -1,0 +1,62 @@
+{{- if .Values.logging.enabled }}
+apiVersion: loki.grafana.com/v1
+kind: LokiStack
+metadata:
+  name: {{ .Values.logging.lokiStackName }}
+  namespace: {{ .Values.logging.namespace }}
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  size: {{ .Values.logging.lokiSize | quote }}
+  storage:
+    schemas:
+      - version: v13
+        effectiveDate: "2024-01-01"
+    secret:
+      name: {{ .Values.logging.storageSecret }}
+      type: s3
+  storageClassName: {{ .Values.logging.storageClassName }}
+  tenants:
+    mode: openshift-logging
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-monitoring-config
+  namespace: openshift-monitoring
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+data:
+  config.yaml: |
+    enableUserWorkload: {{ .Values.monitoring.enableUserWorkload | default true }}
+    prometheusK8s:
+      retention: {{ .Values.monitoring.retention | default "14d" | quote }}
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: {{ .Values.monitoring.prometheusStorage | default "100Gi" }}
+          storageClassName: {{ .Values.monitoring.storageClassName | default "gp3-csi" }}
+      {{- if eq (include "scenario.runOperatorsOnInfra" . | toString) "true" }}
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+      {{- end }}
+    {{- if eq (include "scenario.runOperatorsOnInfra" . | toString) "true" }}
+    alertmanagerMain:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+    prometheusOperator:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+    {{- end }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: devspaces
+description: Day-two chart from 12-post-deploy-configure-checluster.yml (medium)
+type: application
+version: 1.0.0
+appVersion: "4.22"

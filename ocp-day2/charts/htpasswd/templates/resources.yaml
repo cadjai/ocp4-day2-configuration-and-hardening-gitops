@@ -1,0 +1,28 @@
+{{- if .Values.oauthIdentityProviders }}
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  identityProviders:
+    {{- toYaml .Values.oauthIdentityProviders | nindent 4 }}
+{{- end }}
+{{- if and .Values.htpasswdSecretName .Values.htpasswdData }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Values.htpasswdSecretName }}
+  namespace: openshift-config
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+type: Opaque
+data:
+  htpasswd: {{ .Values.htpasswdData | b64enc }}
+{{- end }}

@@ -1,0 +1,69 @@
+enabled: false
+global:
+  image_repo: registry.example.invalid
+  scenario:
+    addAideConfigMap: true
+    auditLogProfile: WriteRequestBodies
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureFileIntegrityAide: true
+    configureStsComponents: false
+    copyToS3: true
+    deployInfraNodes: true
+    deployOdfNodes: true
+    enableAutoRemediate: true
+    etcdEncryption: aesgcm
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    ocpReleaseVersion: 4.x.y
+    remediateComplianceScan: false
+    removeKubeadmin: false
+    runOperatorsOnInfra: true
+    skipBootstrapArtifacts: false
+    useStsCreds: false
+image_repo: registry.example.invalid
+job:
+  enabled: true
+  env:
+    AWS_REGION: ''
+    SECRET_PREFIX: example-cluster
+  existingSecret: ''
+  namespace: openshift-platform-infra
+  script: '#!/bin/bash
+
+    set -euo pipefail
+
+    echo "Day1 stash: prefer AAP/Ansible playbook 99-stash-kube-sts-creds-aws-secrets-manager.yml"
+
+    echo "This Job is a placeholder for GitOps-driven credential archival when SECRET_NAME
+    is provided."
+
+    if [[ -z "${SECRET_NAME:-}" ]]; then exit 0; fi
+
+    echo "Would archive kubeconfig/STS materials using credentials from /creds"
+
+    '
+nameOverride: ''
+scenario:
+  addAideConfigMap: true
+  auditLogProfile: WriteRequestBodies
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureFileIntegrityAide: true
+  configureStsComponents: false
+  copyToS3: true
+  deployInfraNodes: true
+  deployOdfNodes: true
+  enableAutoRemediate: true
+  etcdEncryption: aesgcm
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  ocpReleaseVersion: 4.x.y
+  remediateComplianceScan: false
+  removeKubeadmin: false
+  runOperatorsOnInfra: true
+  skipBootstrapArtifacts: false
+  useStsCreds: false
+syncWave: '1'

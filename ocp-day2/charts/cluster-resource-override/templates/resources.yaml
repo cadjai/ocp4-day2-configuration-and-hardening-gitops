@@ -1,0 +1,14 @@
+apiVersion: operator.autoscaling.openshift.io/v1
+kind: ClusterResourceOverride
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  podResourceOverride:
+    spec:
+      memoryRequestToLimitPercent: {{ .Values.memoryRequestToLimitPercent | default 50 }}
+      cpuRequestToLimitPercent: {{ .Values.cpuRequestToLimitPercent | default 25 }}
+      limitCPUToMemoryPercent: {{ .Values.limitCPUToMemoryPercent | default 200 }}

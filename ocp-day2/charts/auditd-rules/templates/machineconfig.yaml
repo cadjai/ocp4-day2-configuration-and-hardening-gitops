@@ -1,0 +1,30 @@
+{{- $b64 := .Values.auditdRulesB64 -}}
+{{- $deployInfra := eq (include "scenario.deployInfraNodes" . | toString) "true" -}}
+{{- range .Values.nodeRoles }}
+{{- if or $deployInfra (ne . "infra") }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  name: 75-ocp4-stig-node-{{ . }}-etc-audit-rules-conf
+  labels:
+    machineconfiguration.openshift.io/role: {{ . }}
+    {{- include "chart.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" $ | nindent 4 }}
+spec:
+  config:
+    ignition:
+      version: {{ $.Values.ignitionConfigVersion | default "3.2.0" | quote }}
+    storage:
+      files:
+        - contents:
+            source: data:text/plain;charset=utf-8;base64,{{ $b64 }}
+            verification: {}
+          filesystem: root
+          mode: 420
+          overwrite: true
+          path: /etc/audit/rules.d/audit-extra.rules
+  fips: {{ $.Values.fipsEnabled | default true }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,12 @@
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+spec:
+  tokenConfig:
+    accessTokenInactivityTimeout: {{ .Values.oauth.accessTokenInactivityTimeout | quote }}
+    accessTokenMaxAgeSeconds: {{ .Values.oauth.accessTokenMaxAgeSeconds }}

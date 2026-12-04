@@ -1,0 +1,1 @@
+Source: cluster_post-install_day_two/30-post-deploy-configure-core-user-password-login.yml\nProvide passwordHash (bcrypt) via values or Secret.\n

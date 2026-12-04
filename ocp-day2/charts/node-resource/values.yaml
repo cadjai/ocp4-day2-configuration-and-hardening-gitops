@@ -1,0 +1,38 @@
+applyManualResourceAllocation: false
+configureCpuMgr: false
+cpuManagerPolicy: static
+enabled: false
+global:
+  image_repo: registry.example.invalid
+  scenario: &id001
+    applyAdminNetworkPolicy: true
+    applyAutoscaler: true
+    applyClap: true
+    baseDomain: example.invalid
+    clusterName: example-cluster
+    configureCheCluster: false
+    configureCro: true
+    configureExternalSecrets: true
+    configureStsComponents: false
+    deployInfraNodes: true
+    deployOdfNodes: true
+    imageRepo: registry.example.invalid
+    infraLabel: infra
+    infraTaintValue: reserved
+    installPlanApproval: Manual
+    isHubCluster: false
+    ocpReleaseVersion: 4.x.y
+    runOperatorsOnInfra: true
+    updateClapOff: true
+    useStsCreds: false
+image_repo: registry.example.invalid
+kubeReserved:
+  cpu: 500m
+  memory: 1Gi
+nameOverride: ''
+nodeRole: worker
+scenario: *id001
+syncWave: '10'
+systemReserved:
+  cpu: 500m
+  memory: 1Gi

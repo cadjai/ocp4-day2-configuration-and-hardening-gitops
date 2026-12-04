@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chronyd
+description: Chronyd MachineConfig from example-cluster chronyd-mc-*.yml
+type: application
+version: 1.0.0
+appVersion: "4.22"
