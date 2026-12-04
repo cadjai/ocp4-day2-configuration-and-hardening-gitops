@@ -1,0 +1,61 @@
+# Prefer Git path + valueFiles so scenario overlays ship with the repo.
+# Switch targetRevision / valueFiles per cluster (infra/STS/hardening/certs).
+#
+# Alternate (packaged chart, no Git valueFiles): point source at
+#   repoURL: https://helm-repo-dpaas-platform-apps.apps.hub-aws-01.example.com
+#   chart: ocp-day2
+#   targetRevision: 1.0.0
+# and put full scenario flags in valuesObject.global.scenario / scenario.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: helm-day2-openshift
+  namespace: openshift-gitops
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true
+      - CreateNamespace=false
+  ignoreDifferences:
+    - group: batch
+      kind: Job
+      jqPathExpressions:
+        - .status
+        - .spec.selector
+        - .spec.template.metadata.labels
+  source:
+    repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git 
+    path: ocp-day2
+    targetRevision: HEAD
+    helm:
+      # Pick one scenario overlay (add/replace per cluster).
+      valueFiles:
+        - values-scenarios/sample-infra-no-sts.yaml
+      # - values-scenarios/infra-with-sts.yaml
+      # - values-scenarios/sample-hardening.yaml
+      # - values-scenarios/custom-certificates.yaml
+      valuesObject:
+        image_repo: docker.registry.private
+        base_domain: example
+        top_level_domain: com 
+        cluster_name: hub-aws-01 
+        global:
+          image_repo: docker.registry.private
+          jobImageTag: "4.16"
+          jobNamespace: openshift-platform-infra
+          imagePullSecrets: []
+          scenario:
+            clusterName: hub-aws-01
+            baseDomain: hub-aws-01.example.com
+            runOperatorsOnInfra: true
+            useStsCreds: false
+        scenario:
+          clusterName: hub-aws-01
+          baseDomain: hub-aws-01.example.com
+          runOperatorsOnInfra: true
+          useStsCreds: false
+        # custom-certificates:
+        #   enabled: true
