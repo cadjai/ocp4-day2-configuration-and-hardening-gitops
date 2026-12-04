@@ -1,7 +1,7 @@
 enabled: false
 global:
   image_repo: registry.example.invalid
-  scenario: &id001
+  scenario:
     applyAdminNetworkPolicy: true
     applyAutoscaler: true
     applyClap: true
@@ -33,8 +33,50 @@ job:
     TAG_KEY: clap_off
     TAG_VALUE: 'true'
   existingSecret: ''
-  namespace: openshift-gitops
+  namespace: openshift-platform-infra
+  rbac:
+    rules:
+    - apiGroups:
+      - machine.openshift.io
+      resources:
+      - machinesets
+      - machines
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+    - apiGroups:
+      - ''
+      resources:
+      - secrets
+      verbs:
+      - get
+      - list
+      - watch
   ttlSecondsAfterFinished: 600
 nameOverride: ''
-scenario: *id001
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureStsComponents: false
+  deployInfraNodes: true
+  deployOdfNodes: true
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  runOperatorsOnInfra: true
+  updateClapOff: true
+  useStsCreds: false
 syncWave: '13'

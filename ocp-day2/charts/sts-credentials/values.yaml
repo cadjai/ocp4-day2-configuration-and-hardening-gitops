@@ -28,7 +28,7 @@ components:
   - tempo-platform-simple-ts-query-frontend
   subscriptionName: tempo-product
 - cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
-  name: cluster-logging-lokistack 
+  name: cluster-logging-lokistack
   namespace: openshift-logging
   patchSubscription: true
   roleArn: ''
@@ -40,8 +40,8 @@ components:
   - logging-loki-gateway
   subscriptionName: cluster-logging
 - cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
-  name: cluster-netobserv-lokistack 
-  namespace: openshift-netobserv-operator 
+  name: cluster-netobserv-lokistack
+  namespace: openshift-netobserv-operator
   patchSubscription: true
   roleArn: ''
   serviceAccounts:
@@ -51,10 +51,18 @@ components:
   - loki
   - loki-gateway
   subscriptionName: netobserv-operator
+# Built-in AWS EBS CSI (CVO/capability) — annotate controller SA + cloud-cred secret; no OLM Subscription.
+- cloudCredentialSecret: openshift-aws-ebs-csi-driver
+  name: openshift-aws-ebs-csi-driver
+  namespace: openshift-cluster-csi-drivers
+  patchSubscription: false
+  roleArn: ''
+  serviceAccounts:
+  - ebs-csi-controller-sa
 enabled: false
 global:
   image_repo: registry.example.invalid
-  scenario: &id001
+  scenario:
     applyAdminNetworkPolicy: true
     applyAutoscaler: true
     applyClap: true
@@ -81,7 +89,43 @@ job:
   enabled: true
   env: {}
   existingSecret: ''
-  namespace: openshift-gitops
+  namespace: openshift-platform-infra
+  rbac:
+    rules:
+    - apiGroups:
+      - ''
+      resources:
+      - secrets
+      - serviceaccounts
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+    - apiGroups:
+      - cloudcredential.openshift.io
+      resources:
+      - credentialsrequests
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+    - apiGroups:
+      - operators.coreos.com
+      resources:
+      - subscriptions
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
   script: '#!/bin/bash
 
     set -euo pipefail
@@ -91,5 +135,25 @@ job:
     '
   ttlSecondsAfterFinished: 600
 nameOverride: ''
-scenario: *id001
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureStsComponents: false
+  deployInfraNodes: true
+  deployOdfNodes: true
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  runOperatorsOnInfra: true
+  updateClapOff: true
+  useStsCreds: false
 syncWave: '5'

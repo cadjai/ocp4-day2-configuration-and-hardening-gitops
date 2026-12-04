@@ -31,6 +31,7 @@ metadata:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
 data:
   config.yaml: |
     enableUserWorkload: {{ .Values.monitoring.enableUserWorkload | default true }}
@@ -55,6 +56,11 @@ data:
       tolerations:
         {{- include "placement.infraTolerations" . | nindent 8 }}
     prometheusOperator:
+      nodeSelector:
+        {{- include "placement.infraNodeSelector" . | nindent 8 }}
+      tolerations:
+        {{- include "placement.infraTolerations" . | nindent 8 }}
+    thanosQuerier:
       nodeSelector:
         {{- include "placement.infraNodeSelector" . | nindent 8 }}
       tolerations:

@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "chart.name" . }}-script
-  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  namespace: {{ include "job.namespace" . }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
@@ -30,11 +30,11 @@ if command -v aws >/dev/null 2>&1; then
   FILTER="Name=tag:Name,Values=*${CLUSTER_NAME:-}*"
   if [[ "$ACTION" == "remove" ]]; then
     for id in $(aws ec2 describe-instances --filters "$FILTER" --query 'Reservations[].Instances[].InstanceId' --output text); do
-      aws ec2 delete-tags --resources "$id" --tags Key="$TAG_KEY" || true
+      aws ec2 delete-tags --resources "$id" --tags Key="$TAG_KEY"
     done
   else
     for id in $(aws ec2 describe-instances --filters "$FILTER" --query 'Reservations[].Instances[].InstanceId' --output text); do
-      aws ec2 create-tags --resources "$id" --tags Key="$TAG_KEY",Value="${TAG_VALUE:-true}" || true
+      aws ec2 create-tags --resources "$id" --tags Key="$TAG_KEY",Value="${TAG_VALUE:-true}"
     done
   fi
 else
@@ -47,14 +47,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ include "chart.name" . }}-job
-  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  namespace: {{ include "job.namespace" . }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "5"
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+    {{- include "chart.argoJobHooks" . | nindent 4 }}
 spec:
   ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 600 }}
   backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
@@ -65,9 +63,10 @@ spec:
     spec:
       restartPolicy: OnFailure
       serviceAccountName: {{ include "chart.name" . }}-job
+      {{- include "job.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: run
-          image: {{ .Values.job.image | default (printf "%s/openshift/cli:latest" (.Values.global.image_repo | default .Values.image_repo | default "registry.example.invalid")) }}
+          image: {{ include "job.image" . }}
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "/scripts/run.sh"]
           env:

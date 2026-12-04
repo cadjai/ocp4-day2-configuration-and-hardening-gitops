@@ -1,7 +1,7 @@
 enabled: true
 global:
   image_repo: registry.example.invalid
-  scenario: &id001
+  scenario:
     applyAdminNetworkPolicy: true
     applyAutoscaler: true
     applyClap: true
@@ -25,12 +25,44 @@ global:
 image_repo: registry.example.invalid
 job:
   backoffLimit: 3
-  enabled: true
+  enabled: false
   env:
     INFRA_LABEL: infra
     TAINT_VALUE: reserved
   existingSecret: ''
-  namespace: openshift-gitops
+  namespace: openshift-platform-infra
+  rbac:
+    rules:
+    - apiGroups:
+      - apps
+      resources:
+      - deployments
+      verbs:
+      - get
+      - list
+      - watch
+    - apiGroups:
+      - operator.openshift.io
+      resources:
+      - ingresscontrollers
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+    - apiGroups:
+      - ''
+      resources:
+      - configmaps
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
   script: '#!/bin/bash
 
     set -euo pipefail
@@ -50,8 +82,28 @@ job:
     '
   ttlSecondsAfterFinished: 600
 manageIngressController: true
-manageMonitoring: true
+manageMonitoring: false
 manageRegistry: true
 nameOverride: ''
-scenario: *id001
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureStsComponents: false
+  deployInfraNodes: true
+  deployOdfNodes: true
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  runOperatorsOnInfra: true
+  updateClapOff: true
+  useStsCreds: false
 syncWave: '7'

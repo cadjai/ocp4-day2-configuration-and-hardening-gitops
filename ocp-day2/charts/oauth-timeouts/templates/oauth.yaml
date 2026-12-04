@@ -6,6 +6,7 @@ metadata:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
 spec:
   tokenConfig:
     accessTokenInactivityTimeout: {{ .Values.oauth.accessTokenInactivityTimeout | quote }}

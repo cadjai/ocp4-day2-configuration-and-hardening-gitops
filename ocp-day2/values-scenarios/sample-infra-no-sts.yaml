@@ -1,5 +1,5 @@
 global:
-  scenario:
+  scenario: &id001
     applyAdminNetworkPolicy: true
     applyAutoscaler: true
     applyClap: true
@@ -31,33 +31,6 @@ infra-odf-nodes:
   enabled: true
 infra-placement:
   enabled: true
-scenario:
-  applyAdminNetworkPolicy: true
-  applyAutoscaler: true
-  applyClap: true
-  auditLogProfile: WriteRequestBodies
-  baseDomain: example.invalid
-  clusterName: example-cluster
-  configureCheCluster: false
-  configureCro: true
-  configureExternalSecrets: true
-  configureFileIntegrityAide: true
-  configureStsComponents: false
-  copyToS3: true
-  deployInfraNodes: true
-  deployOdfNodes: true
-  enableAutoRemediate: true
-  etcdEncryption: aesgcm
-  imageRepo: registry.example.invalid
-  infraLabel: infra
-  infraTaintValue: reserved
-  installPlanApproval: Manual
-  isHubCluster: false
-  ocpReleaseVersion: 4.x.y
-  removeKubeadmin: false
-  runOperatorsOnInfra: true
-  skipBootstrapArtifacts: false
-  updateClapOff: true
-  useStsCreds: false
+scenario: *id001
 sts-credentials:
   enabled: false

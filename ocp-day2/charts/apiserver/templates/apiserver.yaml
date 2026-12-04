@@ -1,3 +1,8 @@
+{{- $s := .Values.scenario | default dict -}}
+{{- $g := .Values.global | default dict -}}
+{{- $gs := $g.scenario | default dict -}}
+{{- $enc := .Values.etcdEncryption | default $s.etcdEncryption | default $gs.etcdEncryption | default "aesgcm" -}}
+{{- $audit := .Values.auditLogProfile | default $s.auditLogProfile | default $gs.auditLogProfile | default "WriteRequestBodies" -}}
 apiVersion: config.openshift.io/v1
 kind: APIServer
 metadata:
@@ -6,8 +11,16 @@ metadata:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
 spec:
   encryption:
-    type: {{ .Values.etcdEncryption | default .Values.scenario.etcdEncryption | default "aesgcm" | quote }}
+    type: {{ $enc | quote }}
+  {{- if .Values.manageAudit | default true }}
   audit:
-    profile: {{ .Values.auditLogProfile | default .Values.scenario.auditLogProfile | default "WriteRequestBodies" | quote }}
+    profile: {{ $audit | quote }}
+  {{- end }}
+  {{- with .Values.namedCertificates }}
+  servingCerts:
+    namedCertificates:
+      {{- toYaml . | nindent 6 }}
+  {{- end }}

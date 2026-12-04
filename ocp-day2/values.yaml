@@ -1,37 +1,143 @@
+scenario: &scenario
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  auditLogProfile: WriteRequestBodies
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureFileIntegrityAide: true
+  configureStsComponents: false
+  copyToS3: true
+  deployInfraNodes: true
+  deployOdfNodes: true
+  enableAutoRemediate: true
+  etcdEncryption: aesgcm
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  removeKubeadmin: false
+  runOperatorsOnInfra: true
+  skipBootstrapArtifacts: false
+  updateClapOff: true
+  useStsCreds: false
+global:
+  scenario: *scenario
+  base_domain: example
+  cluster_name: example-cluster
+  imagePullSecrets: []
+  image_repo: registry.example.invalid
+  jobImage: ''
+  jobImageTag: '4.16'
+  jobNamespace: openshift-platform-infra
+  top_level_domain: invalid
+jobAllowInTargetNamespaces: []
 aap:
   enabled: false
-  scenario: &id001
-    applyAdminNetworkPolicy: true
-    applyAutoscaler: true
-    applyClap: true
-    auditLogProfile: WriteRequestBodies
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureCheCluster: false
-    configureCro: true
-    configureExternalSecrets: true
-    configureFileIntegrityAide: true
-    configureStsComponents: false
-    copyToS3: true
-    deployInfraNodes: true
-    deployOdfNodes: true
-    enableAutoRemediate: true
-    etcdEncryption: aesgcm
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    installPlanApproval: Manual
-    isHubCluster: false
-    ocpReleaseVersion: 4.x.y
-    removeKubeadmin: false
-    runOperatorsOnInfra: true
-    skipBootstrapArtifacts: false
-    updateClapOff: true
-    useStsCreds: false
+  job:
+    backoffLimit: 3
+    enabled: false
+    env:
+      AAP_HOST: ''
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        verbs:
+        - get
+        - list
+        - watch
+      - apiGroups:
+        - automationcontroller.ansible.com
+        resources:
+        - '*'
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    ttlSecondsAfterFinished: 600
   syncWave: '14'
 acm-join:
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      HUB_CLUSTER_API_URL: ''
+      MANAGED_CLUSTER_API_URL: ''
+      MANAGED_CLUSTER_NAME: ''
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        - configmaps
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - cluster.open-cluster-management.io
+        resources:
+        - managedclusters
+        - managedclusterSets
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - work.open-cluster-management.io
+        resources:
+        - manifestworks
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - operator.open-cluster-management.io
+        resources:
+        - '*'
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - '*'
+        resources:
+        - '*'
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '15'
 allowed-registries:
   additionalTrustedCA: private-registry-ca
@@ -48,19 +154,18 @@ allowed-registries:
   - domainName: registry.example.invalid
     insecure: false
   enabled: true
-  scenario: *id001
   syncWave: '22'
 apiserver:
   auditLogProfile: WriteRequestBodies
   enabled: true
   etcdEncryption: aesgcm
-  scenario: *id001
+  manageAudit: true
+  namedCertificates: []
   syncWave: '20'
 audit-log-policy:
   auditLogProfile: WriteRequestBodies
   enabled: false
   etcdEncryption: aesgcm
-  scenario: *id001
   syncWave: '20'
 auditd-rules:
   auditdRulesB64: IyBSdWxlcyBmb3IgVi0yNTc1ODAKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iMzIgLVMgaW5pdF9tb2R1bGUsZmluaXRfbW9kdWxlIC1GIGtleT1tb2R1bGUtbG9hZAotYSBhbHdheXMsZXhpdCAtRiBhcmNoPWI2NCAtUyBpbml0X21vZHVsZSxmaW5pdF9tb2R1bGUgLUYga2V5PW1vZHVsZS1sb2FkCi1hIGFsd2F5cyxleGl0IC1GIGFyY2g9YjMyIC1TIGRlbGV0ZV9tb2R1bGUgLUYga2V5PW1vZHVsZS11bmxvYWQKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iNjQgLVMgZGVsZXRlX21vZHVsZSAtRiBrZXk9bW9kdWxlLXVubG9hZAoKIyBSdWxlIGZvciBWLTI1NzU3NgotYSBhbHdheXMsZXhpdCAtRiBwYXRoPS91c3Ivc2Jpbi9yZXN0b3JlY29uIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXByaXZpbGVnZWQKCiMgUnVsZXMgZm9yIFYtMjU3NTE4L1YtMjU3NTc1Ci1hIGFsd2F5cyxleGl0IC1GIGFyY2g9YjMyIC1TIG9wZW4sY3JlYXQsdHJ1bmNhdGUsZnRydW5jYXRlLG9wZW5hdCxvcGVuX2J5X2hhbmRsZV9hdCAtRiBleGl0PS1FQUNDRVMgLUYgYXVpZD49MTAwMCAtRiBhdWlkIT11bnNldCAtRiBrZXk9dW5zdWNjZXNzZnVsLWFjY2VzcwotYSBhbHdheXMsZXhpdCAtRiBhcmNoPWI2NCAtUyBvcGVuLGNyZWF0LHRydW5jYXRlLGZ0cnVuY2F0ZSxvcGVuYXQsb3Blbl9ieV9oYW5kbGVfYXQgLUYgZXhpdD0tRUFDQ0VTIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXVuc3VjY2Vzc2Z1bC1hY2Nlc3MKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iMzIgLVMgb3BlbixjcmVhdCx0cnVuY2F0ZSxmdHJ1bmNhdGUsb3BlbmF0LG9wZW5fYnlfaGFuZGxlX2F0IC1GIGV4aXQ9LUVQRVJNIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXVuc3VjY2Vzc2Z1bC1hY2Nlc3MKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iNjQgLVMgb3BlbixjcmVhdCx0cnVuY2F0ZSxmdHJ1bmNhdGUsb3BlbmF0LG9wZW5fYnlfaGFuZGxlX2F0IC1GIGV4aXQ9LUVQRVJNIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXVuc3VjY2Vzc2Z1bC1hY2Nlc3M=
@@ -71,7 +176,6 @@ auditd-rules:
   - master
   - worker
   - infra
-  scenario: *id001
   syncWave: '22'
 autoscaler:
   clusterAutoscaler:
@@ -93,7 +197,6 @@ autoscaler:
     utilizationThreshold: '0.7'
   enabled: false
   machineAutoscalers: []
-  scenario: *id001
   syncWave: '13'
 base_domain: example
 chronyd:
@@ -107,29 +210,90 @@ chronyd:
   ntpMaxpoll: '4'
   ntpServers:
   - ntp1.example.invalid
-  scenario: *id001
   syncWave: '10'
 clap-off:
   enabled: false
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      AWS_REGION: us-east-1
+      CLAP_ACTION: remove
+      CLUSTER_NAME: ''
+      TAG_KEY: clap_off
+      TAG_VALUE: 'true'
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - machine.openshift.io
+        resources:
+        - machinesets
+        - machines
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '13'
 cluster-admins:
   adminUsers: []
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: false
+    env: {}
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - rbac.authorization.k8s.io
+        resources:
+        - clusterrolebindings
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '2'
 cluster-resource-override:
   cpuRequestToLimitPercent: 10
   enabled: true
   job:
+    backoffLimit: 3
     enabled: false
     env:
       LABEL_ALL_NAMESPACES: 'false'
     existingSecret: ''
-    namespace: openshift-config
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+        - patch
+        - update
+    ttlSecondsAfterFinished: 600
   limitCPUToMemoryPercent: 200
   memoryRequestToLimitPercent: 25
-  scenario: *id001
   syncWave: '10'
 cluster_name: example-cluster
 compliance-scans:
@@ -140,7 +304,6 @@ compliance-scans:
   - worker
   - master
   scanSettingName: disa-stig-auto-apply
-  scenario: *id001
   schedule: 0 1 * * *
   storageClassName: gp3-csi
   syncWave: '21'
@@ -159,20 +322,41 @@ console-banner:
     banner_name: bb-clustername-banner-top
     banner_text: Platform - EXAMPLE-CLUSTER - 4.x.y
   enabled: true
-  scenario: *id001
   syncWave: '10'
 core-user-mc:
   enabled: true
   job:
     enabled: false
-    env: {}
+    env:
+      NODE_ROLES: master worker
+      SECRET_KEY: passwordHash
     existingSecret: ''
-    namespace: openshift-config
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - machineconfiguration.openshift.io
+        resources:
+        - machineconfigs
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        verbs:
+        - get
+        - list
+        - watch
   nodeRoles:
   - master
   - worker
   passwordHash: ''
-  scenario: *id001
   syncWave: '10'
 custom-certificates:
   api:
@@ -202,19 +386,80 @@ custom-certificates:
     enableCAInjection: false
     enabled: true
     trustedCAConfigMap: user-ca-bundle
-  scenario: *id001
   syncWave: '9'
 devspaces:
   enabled: false
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      DEVSPACES_NS: openshift-devspaces
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        - configmaps
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    ttlSecondsAfterFinished: 600
   syncWave: '11'
 devspaces-ns:
   enabled: false
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: false
+    env: {}
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '11'
 disconnected-olm:
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: false
+    env: {}
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - config.openshift.io
+        resources:
+        - operatorhubs
+        verbs:
+        - get
+        - list
+        - watch
+      - apiGroups:
+        - operators.coreos.com
+        resources:
+        - catalogsources
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '3'
 file-integrity-aide:
   aideConf: "# Placeholder \u2014 replace with hardened aide.conf from platform content\n\
@@ -228,29 +473,118 @@ file-integrity-aide:
   maxBackups: 5
   name: node-fileintegrity
   namespace: openshift-file-integrity
-  scenario: *id001
   syncWave: '23'
-global:
-  base_domain: example
-  cluster_name: example-cluster
-  image_repo: registry.example.invalid
-  scenario: *id001
-  top_level_domain: invalid
 gpu-operators:
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: false
+    env: {}
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - nvidia.com
+        resources:
+        - clusterpolicies
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '12'
 htpasswd:
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      HTPASSWD_SECRET: htpasswd-secret
+      IDP_NAME: htpasswd_provider
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - config.openshift.io
+        resources:
+        - oauths
+        verbs:
+        - get
+        - list
+        - watch
+        - patch
+        - update
+    ttlSecondsAfterFinished: 600
   syncWave: '2'
 iac-serviceaccount:
   addPrivilegedScc: true
   clusterRole: cluster-admin
   enabled: true
+  job:
+    enabled: false
+    env: {}
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - serviceaccounts
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - rbac.authorization.k8s.io
+        resources:
+        - roles
+        - rolebindings
+        - clusterroles
+        - clusterrolebindings
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - security.openshift.io
+        resources:
+        - securitycontextconstraints
+        verbs:
+        - get
+        - list
+        - watch
+        - use
+        - patch
+        - update
+    script: "#!/bin/bash\nset -euo pipefail\nNS=${NS:-openshift-platform-infra}\n\
+      SA=${SA:-platform-infra-sa}\n# Mint token secret if missing (OpenShift long-lived\
+      \ token pattern)\nif ! oc -n \"$NS\" get secret \"${SA}-token\" >/dev/null 2>&1;\
+      \ then\n  oc -n \"$NS\" create secret generic \"${SA}-token\" --from-literal=token=$(oc\
+      \ -n \"$NS\" create token \"$SA\" --duration=8760h) || true\nfi\necho \"IAC\
+      \ SA ready in ${NS}/${SA}\"\n"
   namespace: openshift-platform-infra
   namespaceDescription: platform platform cluster infra namespace
-  scenario: *id001
   serviceAccount: platform-infra-sa
   syncWave: '0'
 image_repo: registry.example.invalid
@@ -259,31 +593,123 @@ infra-odf-nodes:
   infraMachineConfigPool:
     name: infra
   job:
+    backoffLimit: 3
     enabled: true
     env:
       MACHINESETS: ''
     existingSecret: ''
-    namespace: openshift-gitops
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - machine.openshift.io
+        resources:
+        - machinesets
+        - machines
+        verbs:
+        - get
+        - list
+        - watch
+      - apiGroups:
+        - ''
+        resources:
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   machineSets: []
-  scenario: *id001
   syncWave: '4'
 infra-placement:
   enabled: true
   job:
-    enabled: true
+    backoffLimit: 3
+    enabled: false
     env:
       INFRA_LABEL: infra
       TAINT_VALUE: reserved
     existingSecret: ''
-    namespace: openshift-gitops
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+        - watch
+      - apiGroups:
+        - operator.openshift.io
+        resources:
+        - ingresscontrollers
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - ''
+        resources:
+        - configmaps
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    script: '#!/bin/bash
+
+      set -euo pipefail
+
+      INFRA_LABEL=${INFRA_LABEL:-infra}; TAINT_VALUE=${TAINT_VALUE:-reserved}
+
+      if [[ "${RUN_ON_INFRA:-true}" != "true" ]]; then echo skip infra placement;
+      exit 0; fi
+
+      for n in $(oc get nodes -l node-role.kubernetes.io/${INFRA_LABEL}= -o name);
+      do oc adm taint node ${n##*/} ${INFRA_LABEL}=${TAINT_VALUE}:NoSchedule --overwrite
+      || true; done
+
+      oc patch configs.imageregistry.operator.openshift.io/cluster --type merge -p
+      "{\"spec\":{\"nodeSelector\":{\"node-role.kubernetes.io/${INFRA_LABEL}\":\"\"},\"tolerations\":[{\"effect\":\"NoSchedule\",\"key\":\"${INFRA_LABEL}\",\"value\":\"${TAINT_VALUE}\"}]}}"
+      || true
+
+      '
+    ttlSecondsAfterFinished: 600
   manageIngressController: true
-  manageMonitoring: true
+  manageMonitoring: false
   manageRegistry: true
-  scenario: *id001
   syncWave: '7'
 installplan-manual:
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env: {}
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - operators.coreos.com
+        resources:
+        - subscriptions
+        - installplans
+        - clusterserviceversions
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    ttlSecondsAfterFinished: 600
   syncWave: '11'
 kubeletconfig:
   autoSizingReserved: true
@@ -291,24 +717,81 @@ kubeletconfig:
   containerLogMaxSize: 10Mi
   enabled: true
   nodeRole: worker
-  scenario: *id001
   syncWave: '10'
 kyverno:
   enabled: false
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      KYVERNO_CHARTS_REPO: ''
+      KYVERNO_NS: kyverno
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - apps
+        resources:
+        - deployments
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - ''
+        resources:
+        - namespaces
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '12'
 misc-configs:
+  consolePlugins: []
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: false
+    env:
+      ENABLE_CONSOLE_PLUGINS: ''
+      RESTART_MCO: 'false'
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - operator.openshift.io
+        resources:
+        - consoles
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - ''
+        resources:
+        - pods
+        verbs:
+        - get
+        - list
+        - watch
+        - delete
+    ttlSecondsAfterFinished: 600
   syncWave: '14'
 motd:
   enabled: true
   message: Example system banner message. Replace with your organization notice.
-  scenario: *id001
   syncWave: '10'
 node-resource:
   enabled: false
-  scenario: *id001
   syncWave: '10'
 oauth-timeouts:
   enabled: true
@@ -328,15 +811,30 @@ oauth-timeouts:
     accessTokenMaxAgeSeconds: 28000
     name: openshift-challenging-client
     update: true
-  scenario: *id001
   syncWave: '10'
 observability:
   enabled: true
   job:
+    backoffLimit: 3
     enabled: false
     env: {}
     existingSecret: ''
-    namespace: openshift-gitops
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - configmaps
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    script: ''
+    ttlSecondsAfterFinished: 600
   logging:
     enabled: true
     lokiSize: 1x.extra-small
@@ -349,17 +847,51 @@ observability:
     prometheusStorage: 400Gi
     retention: 60d
     storageClassName: gp3-csi
-  scenario: *id001
   syncWave: '6'
 olm-operators:
   enabled: true
   installPlanApproval: Manual
   job:
-    enabled: true
+    backoffLimit: 3
+    enabled: false
     env:
       CONSOLE_PLUGINS: ''
     existingSecret: ''
-    namespace: openshift-gitops
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - operator.openshift.io
+        resources:
+        - consoles
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - operators.coreos.com
+        resources:
+        - clusterserviceversions
+        - subscriptions
+        verbs:
+        - get
+        - list
+        - watch
+    script: '#!/bin/bash
+
+      set -euo pipefail
+
+      echo waiting for CSVs / enabling console plugins
+
+      for p in ${CONSOLE_PLUGINS:-}; do oc patch console.operator cluster --type json
+      -p "[{\"op\":\"add\",\"path\":\"/spec/plugins/-\",\"value\":\"$p\"}]" 2>/dev/null
+      || true; done
+
+      '
+    ttlSecondsAfterFinished: 600
   operators:
   - catalogName: custom-openshift-cert-manager-operator
     channel: stable-v1
@@ -874,16 +1406,48 @@ olm-operators:
       subscriptionName: aws-efs-csi-driver-operator
     targetNamespace: all
   operatorsStsOverrides: {}
-  scenario: *id001
   syncWave: '5'
 openshift-gitops:
   enabled: true
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      GITOPS_NS: openshift-gitops
+      REPO_URL: ''
+      TLS_HOST: ''
+    existingSecret: ''
+    namespace: openshift-gitops
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        - configmaps
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - argoproj.io
+        resources:
+        - '*'
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    ttlSecondsAfterFinished: 600
   syncWave: '12'
 namespace-hardening:
   enabled: true
   projectRequestMessage: To request a project, contact support@example.invalid
-  scenario: *id001
   syncWave: '10'
 remove-kubeadmin:
   enabled: false
@@ -891,17 +1455,44 @@ remove-kubeadmin:
     enabled: true
     env: {}
     existingSecret: ''
-    namespace: openshift-gitops
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        verbs:
+        - get
+        - list
+        - watch
+        - delete
     script: "#!/bin/bash\nset -euo pipefail\n# Only delete kubeadmin when other identity\
       \ providers / admins exist\nif oc get secret kubeadmin -n kube-system >/dev/null\
       \ 2>&1; then\n  oc delete secret kubeadmin -n kube-system\n  echo removed kubeadmin\n\
       else\n  echo kubeadmin already absent\nfi\n"
-  scenario: *id001
   syncWave: '24'
-scenario: *id001
 special-workers:
   enabled: false
-  scenario: *id001
+  job:
+    backoffLimit: 3
+    enabled: true
+    env:
+      MACHINESETS: ''
+    existingSecret: ''
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - machine.openshift.io
+        resources:
+        - machinesets
+        - machines
+        verbs:
+        - get
+        - list
+        - watch
+    ttlSecondsAfterFinished: 600
   syncWave: '7'
 stash-creds:
   enabled: false
@@ -912,6 +1503,20 @@ stash-creds:
       SECRET_PREFIX: example-cluster
     existingSecret: ''
     namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        - configmaps
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
     script: '#!/bin/bash
 
       set -euo pipefail
@@ -926,7 +1531,6 @@ stash-creds:
       echo "Would archive kubeconfig/STS materials using credentials from /creds"
 
       '
-  scenario: *id001
   syncWave: '1'
 sts-credentials:
   components:
@@ -969,6 +1573,7 @@ sts-credentials:
     - logfilesmetricexporter
     - logging-loki
     - logging-loki-gateway
+    subscriptionName: cluster-logging
   - cloudCredentialSecret: aws-logging-loki-s3-cloud-credentials
     name: cluster-netobserv-lokistack
     namespace: openshift-netobserv-operator
@@ -980,12 +1585,65 @@ sts-credentials:
     - logging-loki-gateway
     - loki
     - loki-gateway
+    subscriptionName: netobserv-operator
+  - cloudCredentialSecret: openshift-aws-ebs-csi-driver
+    name: openshift-aws-ebs-csi-driver
+    namespace: openshift-cluster-csi-drivers
+    patchSubscription: false
+    roleArn: ''
+    serviceAccounts:
+    - ebs-csi-controller-sa
   enabled: false
   job:
+    backoffLimit: 3
     enabled: true
     env: {}
     existingSecret: ''
-    namespace: openshift-gitops
-  scenario: *id001
+    namespace: openshift-platform-infra
+    rbac:
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - secrets
+        - serviceaccounts
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - cloudcredential.openshift.io
+        resources:
+        - credentialsrequests
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+      - apiGroups:
+        - operators.coreos.com
+        resources:
+        - subscriptions
+        verbs:
+        - get
+        - list
+        - watch
+        - create
+        - update
+        - patch
+    script: '#!/bin/bash
+
+      set -euo pipefail
+
+      echo STS declarative resources applied; optional live subscription patch if
+      needed
+
+      '
+    ttlSecondsAfterFinished: 600
   syncWave: '5'
 top_level_domain: invalid

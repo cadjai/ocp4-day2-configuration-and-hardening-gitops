@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "ocp-day2",
+  "type": "object",
+  "properties": {
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "runOperatorsOnInfra": {
+          "type": "boolean"
+        },
+        "useStsCreds": {
+          "type": "boolean"
+        },
+        "clusterName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseDomain": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "global": {
+      "type": "object",
+      "properties": {
+        "image_repo": {
+          "type": "string"
+        },
+        "jobImage": {
+          "type": "string"
+        },
+        "jobImageTag": {
+          "type": "string"
+        },
+        "imagePullSecrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scenario": {
+          "type": "object"
+        },
+        "jobNamespace": {
+          "type": "string",
+          "description": "Default Job namespace (openshift-platform-infra or openshift-gitops)"
+        }
+      }
+    },
+    "apiserver": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "manageAudit": {
+          "type": "boolean"
+        },
+        "namedCertificates": {
+          "type": "array"
+        }
+      }
+    },
+    "audit-log-policy": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "custom-certificates": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "ingress": {
+          "type": "object",
+          "properties": {
+            "createSecret": {
+              "type": "boolean"
+            },
+            "tls": {
+              "type": "object",
+              "properties": {
+                "crt": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "api": {
+          "type": "object",
+          "properties": {
+            "createSecret": {
+              "type": "boolean"
+            },
+            "manageAPIServer": {
+              "type": "boolean"
+            },
+            "tls": {
+              "type": "object",
+              "properties": {
+                "crt": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "infra-placement": {
+      "type": "object",
+      "properties": {
+        "manageMonitoring": {
+          "type": "boolean"
+        },
+        "manageIngressController": {
+          "type": "boolean"
+        }
+      }
+    },
+    "htpasswd": {
+      "type": "object",
+      "properties": {
+        "htpasswdData": {
+          "type": "string",
+          "description": "Prefer empty in Git; use job.existingSecret or sealed secrets"
+        }
+      }
+    },
+    "jobAllowInTargetNamespaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

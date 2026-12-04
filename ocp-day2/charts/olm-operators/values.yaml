@@ -1,7 +1,7 @@
 enabled: true
 global:
   image_repo: registry.example.invalid
-  scenario: &id001
+  scenario:
     applyAdminNetworkPolicy: true
     applyAutoscaler: true
     applyClap: true
@@ -26,11 +26,33 @@ image_repo: registry.example.invalid
 installPlanApproval: Manual
 job:
   backoffLimit: 3
-  enabled: true
+  enabled: false
   env:
     CONSOLE_PLUGINS: ''
   existingSecret: ''
-  namespace: openshift-gitops
+  namespace: openshift-platform-infra
+  rbac:
+    rules:
+    - apiGroups:
+      - operator.openshift.io
+      resources:
+      - consoles
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+    - apiGroups:
+      - operators.coreos.com
+      resources:
+      - clusterserviceversions
+      - subscriptions
+      verbs:
+      - get
+      - list
+      - watch
   script: '#!/bin/bash
 
     set -euo pipefail
@@ -558,5 +580,25 @@ operators:
     subscriptionName: aws-efs-csi-driver-operator
   targetNamespace: all
 operatorsStsOverrides: {}
-scenario: *id001
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureStsComponents: false
+  deployInfraNodes: true
+  deployOdfNodes: true
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  runOperatorsOnInfra: true
+  updateClapOff: true
+  useStsCreds: false
 syncWave: '5'

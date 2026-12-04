@@ -4,7 +4,7 @@ clusterPolicy:
 enabled: true
 global:
   image_repo: registry.example.invalid
-  scenario: &id001
+  scenario:
     applyAdminNetworkPolicy: true
     applyAutoscaler: true
     applyClap: true
@@ -28,10 +28,20 @@ global:
 image_repo: registry.example.invalid
 job:
   backoffLimit: 3
-  enabled: true
+  enabled: false
   env: {}
   existingSecret: ''
-  namespace: openshift-gitops
+  namespace: openshift-platform-infra
+  rbac:
+    rules:
+    - apiGroups:
+      - nvidia.com
+      resources:
+      - clusterpolicies
+      verbs:
+      - get
+      - list
+      - watch
   ttlSecondsAfterFinished: 600
 nameOverride: ''
 nodeFeatureDiscovery:
@@ -39,5 +49,25 @@ nodeFeatureDiscovery:
   namespace: openshift-nfd
   spec: {}
 nvidiaDriver: {}
-scenario: *id001
+scenario:
+  applyAdminNetworkPolicy: true
+  applyAutoscaler: true
+  applyClap: true
+  baseDomain: example.invalid
+  clusterName: example-cluster
+  configureCheCluster: false
+  configureCro: true
+  configureExternalSecrets: true
+  configureStsComponents: false
+  deployInfraNodes: true
+  deployOdfNodes: true
+  imageRepo: registry.example.invalid
+  infraLabel: infra
+  infraTaintValue: reserved
+  installPlanApproval: Manual
+  isHubCluster: false
+  ocpReleaseVersion: 4.x.y
+  runOperatorsOnInfra: true
+  updateClapOff: true
+  useStsCreds: false
 syncWave: '12'

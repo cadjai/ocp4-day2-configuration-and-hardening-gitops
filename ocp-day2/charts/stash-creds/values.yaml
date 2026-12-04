@@ -30,6 +30,20 @@ job:
     SECRET_PREFIX: example-cluster
   existingSecret: ''
   namespace: openshift-platform-infra
+  rbac:
+    rules:
+    - apiGroups:
+      - ''
+      resources:
+      - secrets
+      - configmaps
+      verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
   script: '#!/bin/bash
 
     set -euo pipefail

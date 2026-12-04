@@ -5,6 +5,7 @@ metadata:
   annotations:
     release.openshift.io/create-only: "true"
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
 spec:

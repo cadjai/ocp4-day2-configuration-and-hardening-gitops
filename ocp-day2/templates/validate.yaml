@@ -1,0 +1,39 @@
+{{- /* Cross-chart ownership guards (umbrella only) */ -}}
+{{- $apiserver := index .Values "apiserver" | default dict -}}
+{{- $audit := index .Values "audit-log-policy" | default dict -}}
+{{- if and ($apiserver.enabled | default false) ($audit.enabled | default false) ($apiserver.manageAudit | default true) }}
+{{- fail "Conflict: apiserver and audit-log-policy both own APIServer.spec.audit — set apiserver.manageAudit=false or disable one chart" -}}
+{{- end -}}
+{{- $certs := index .Values "custom-certificates" | default dict -}}
+{{- if $certs.enabled | default false }}
+  {{- $ing := $certs.ingress | default dict -}}
+  {{- if and ($ing.enabled | default true) ($ing.createSecret | default false) }}
+    {{- $tls := $ing.tls | default dict -}}
+    {{- if or (empty ($tls.crt | default "")) (empty ($tls.key | default "")) }}
+{{- fail "custom-certificates.ingress.createSecret=true requires ingress.tls.crt and ingress.tls.key (or set createSecret=false and provide an existing secret)" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $api := $certs.api | default dict -}}
+  {{- if and ($api.enabled | default true) ($api.createSecret | default false) }}
+    {{- $tls := $api.tls | default dict -}}
+    {{- if or (empty ($tls.crt | default "")) (empty ($tls.key | default "")) }}
+{{- fail "custom-certificates.api.createSecret=true requires api.tls.crt and api.tls.key (or set createSecret=false and provide an existing secret)" -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Job namespace policy: platform-infra or gitops unless explicitly allowlisted */ -}}
+{{- $allowedJobNS := list "openshift-platform-infra" "openshift-gitops" -}}
+{{- $allowInTarget := .Values.jobAllowInTargetNamespaces | default list -}}
+{{- $global := .Values.global | default dict -}}
+{{- $defaultJobNS := index $global "jobNamespace" | default "openshift-platform-infra" -}}
+{{- range $chart, $vals := .Values }}
+  {{- if and (kindIs "map" $vals) (hasKey $vals "job") (kindIs "map" (index $vals "job")) }}
+    {{- $job := index $vals "job" -}}
+    {{- if and ($vals.enabled | default false) ($job.enabled | default false) }}
+      {{- $ns := $job.namespace | default $defaultJobNS -}}
+      {{- if and (not (has $ns $allowedJobNS)) (not (has $ns $allowInTarget)) (not (has $chart $allowInTarget)) }}
+{{- fail (printf "Job for %s uses namespace %q — use openshift-platform-infra or openshift-gitops (or list the chart/NS in jobAllowInTargetNamespaces)" $chart $ns) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

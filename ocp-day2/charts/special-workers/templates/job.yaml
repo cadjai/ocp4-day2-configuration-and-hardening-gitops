@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "chart.name" . }}-script
-  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  namespace: {{ include "job.namespace" . }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
@@ -27,14 +27,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ include "chart.name" . }}-job
-  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  namespace: {{ include "job.namespace" . }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "5"
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+    {{- include "chart.argoJobHooks" . | nindent 4 }}
 spec:
   ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 600 }}
   backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
@@ -45,9 +43,10 @@ spec:
     spec:
       restartPolicy: OnFailure
       serviceAccountName: {{ include "chart.name" . }}-job
+      {{- include "job.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: run
-          image: {{ .Values.job.image | default (printf "%s/openshift/cli:latest" (.Values.global.image_repo | default .Values.image_repo | default "registry.example.invalid")) }}
+          image: {{ include "job.image" . }}
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "/scripts/run.sh"]
           env:

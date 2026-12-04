@@ -25,6 +25,8 @@ global:
     skipBootstrapArtifacts: false
     useStsCreds: false
 image_repo: registry.example.invalid
+manageAudit: true
 nameOverride: ''
+namedCertificates: []
 scenario: *id001
 syncWave: '20'

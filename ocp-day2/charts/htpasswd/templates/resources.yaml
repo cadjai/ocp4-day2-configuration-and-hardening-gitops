@@ -7,6 +7,7 @@ metadata:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
 spec:
   identityProviders:
     {{- toYaml .Values.oauthIdentityProviders | nindent 4 }}

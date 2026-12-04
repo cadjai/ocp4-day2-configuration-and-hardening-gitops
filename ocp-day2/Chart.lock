@@ -116,5 +116,5 @@ dependencies:
 - name: remove-kubeadmin
   repository: file://charts/remove-kubeadmin
   version: 1.0.0
-digest: sha256:3f35469e1591754d4d38c9ecb171e0fe543077bd3a70ecb7da8cbc9f08614ea6
-generated: "2026-12-03T18:31:58.715054866-07:00"
+digest: sha256:0b8cbc356f230f5c3939be89ed3004109e0182406c11941ce49027f5ad5abbc3
+generated: "2026-12-03T21:25:18.25230071-07:00"

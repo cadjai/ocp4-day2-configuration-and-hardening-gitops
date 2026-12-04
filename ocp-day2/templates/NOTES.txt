@@ -1,0 +1,15 @@
+ocp-day2 unified cluster configuration
+
+CR ownership (Server-Side Apply — do not full-replace these singletons elsewhere):
+  APIServer/cluster     → apiserver (encryption/audit) + optional custom-certificates (namedCertificates)
+  OAuth/cluster         → htpasswd (identityProviders) + oauth-timeouts (tokenConfig)
+  IngressController     → infra-placement (nodePlacement) + custom-certificates (defaultCertificate)
+  Proxy/cluster         → custom-certificates (trustedCA) when enabled
+  cluster-monitoring-config → observability (infra-placement.manageMonitoring defaults false)
+
+Jobs use Argo Sync hooks (not Helm hooks), image from global.jobImage / jobImageTag, and run in openshift-platform-infra (or openshift-gitops for that chart). Override only via jobAllowInTargetNamespaces when a Job must run in-target.
+Prefer job.existingSecret / external secrets — do not commit htpasswdData or PEM material.
+
+Enable optional custom certificates:
+  --set custom-certificates.enabled=true
+  -f values-scenarios/custom-certificates.yaml

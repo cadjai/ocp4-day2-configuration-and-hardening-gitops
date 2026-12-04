@@ -1,4 +1,5 @@
 {{- if eq (include "scenario.runOperatorsOnInfra" . | toString) "true" }}
+{{- /* cluster-monitoring-config is owned by observability — manageMonitoring stays off by default */ -}}
 {{- if .Values.manageMonitoring }}
 apiVersion: v1
 kind: ConfigMap
@@ -9,6 +10,7 @@ metadata:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
 data:
   config.yaml: |
     enableUserWorkload: true
@@ -44,6 +46,7 @@ metadata:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
 spec:
   nodePlacement:
     nodeSelector:
@@ -52,6 +55,4 @@ spec:
     tolerations:
       {{- include "placement.infraTolerations" . | nindent 6 }}
 {{- end }}
-{{- else }}
-{{- /* runOperatorsOnInfra=false — no infra placement CRs */ -}}
 {{- end }}

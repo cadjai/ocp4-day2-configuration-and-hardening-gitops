@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "chart.name" . }}-script
-  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  namespace: {{ include "job.namespace" . }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
@@ -18,7 +18,7 @@ echo "Kyverno namespace prepared. Install upstream chart from disconnected repo 
 if [[ -n "$CHART_REPO" ]]; then
   echo "Expected helm install against ${CHART_REPO} (perform via Argo/helm-repo; Job does post-fix patches)"
   oc -n "$NS" get deploy -o name 2>/dev/null | grep reports-controller | while read d; do
-    oc -n "$NS" patch "$d" --type json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--omitEvents=true"}]' 2>/dev/null || true
+    oc -n "$NS" patch "$d" --type json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--omitEvents=true"}]' 2>/dev/null
   done
 fi
 ` }}
@@ -28,14 +28,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ include "chart.name" . }}-job
-  namespace: {{ .Values.job.namespace | default "openshift-config" }}
+  namespace: {{ include "job.namespace" . }}
   labels:
     {{- include "chart.labels" . | nindent 4 }}
   annotations:
     {{- include "chart.syncWave" . | nindent 4 }}
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "5"
-    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+    {{- include "chart.argoJobHooks" . | nindent 4 }}
 spec:
   ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 600 }}
   backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
@@ -46,9 +44,10 @@ spec:
     spec:
       restartPolicy: OnFailure
       serviceAccountName: {{ include "chart.name" . }}-job
+      {{- include "job.imagePullSecrets" . | nindent 6 }}
       containers:
         - name: run
-          image: {{ .Values.job.image | default (printf "%s/openshift/cli:latest" (.Values.global.image_repo | default .Values.image_repo | default "registry.example.invalid")) }}
+          image: {{ include "job.image" . }}
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "/scripts/run.sh"]
           env:
