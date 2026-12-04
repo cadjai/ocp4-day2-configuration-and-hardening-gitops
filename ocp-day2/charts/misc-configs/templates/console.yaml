@@ -1,0 +1,15 @@
+{{- $plugins := .Values.consolePlugins | default list -}}
+{{- if $plugins }}
+apiVersion: operator.openshift.io/v1
+kind: Console
+metadata:
+  name: cluster
+  labels:
+    {{- include "chart.labels" . | nindent 4 }}
+  annotations:
+    {{- include "chart.syncWave" . | nindent 4 }}
+    {{- include "chart.ssa" . | nindent 4 }}
+spec:
+  plugins:
+    {{- toYaml $plugins | nindent 4 }}
+{{- end }}
