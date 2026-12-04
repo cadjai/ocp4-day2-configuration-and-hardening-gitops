@@ -2,7 +2,7 @@
 # Switch targetRevision / valueFiles per cluster (infra/STS/hardening/certs).
 #
 # Alternate (packaged chart, no Git valueFiles): point source at
-#   repoURL: https://helm-repo-dpaas-platform-apps.apps.hub-aws-01.example.com
+#   repoURL: https://helm-repo-platform-apps.apps.hub-aws-01.example.com
 #   chart: ocp-day2
 #   targetRevision: 1.0.0
 # and put full scenario flags in valuesObject.global.scenario / scenario.
