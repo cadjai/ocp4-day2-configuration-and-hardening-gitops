@@ -1,0 +1,123 @@
+# Global values shared across all Day-2 subcharts
+global:
+  clusterName: "cluster-abcde"
+  clusterBaseDomain: "example.com"
+  infraLabel: "infra"
+  infraTaintValue: "reserved"
+  awsRegion: "us-east-1"
+  defaultStorageClass: "gp3-csi"
+  disconnectedRegistry:
+    enabled: false
+    hostFqdn: "registry.example.com"
+
+htpasswd:
+  enabled: true
+  # Sync wave: 0 | Default namespace: openshift-config
+
+cluster-admins:
+  enabled: true
+  # Sync wave: 1 | Default namespace: default
+
+disconnected-olm:
+  enabled: true
+  # Sync wave: 2 | Default namespace: openshift-marketplace
+
+infra-and-odf-nodes:
+  enabled: true
+  # Sync wave: 4 | Default namespace: openshift-machine-api
+
+sts-credentials:
+  enabled: true
+  # Sync wave: 6 | Default namespace: openshift-cluster-csi-drivers
+
+cluster-observability:
+  enabled: true
+  # Sync wave: 8 | Default namespace: openshift-monitoring
+
+relocate-infra-resources:
+  enabled: true
+  # Sync wave: 9 | Default namespace: openshift-ingress-operator
+
+special-worker-nodes:
+  enabled: true
+  # Sync wave: 10 | Default namespace: openshift-machine-api
+
+banner:
+  enabled: true
+  # Sync wave: 11 | Default namespace: openshift-console
+
+checluster:
+  enabled: true
+  # Sync wave: 12 | Default namespace: openshift-devspaces
+
+disable-self-provisioning:
+  enabled: true
+  # Sync wave: 13 | Default namespace: default
+
+chronyd:
+  enabled: true
+  # Sync wave: 14 | Default namespace: openshift-machine-config-operator
+
+timeout:
+  enabled: true
+  # Sync wave: 15 | Default namespace: openshift-config
+
+node-resource-allocation:
+  enabled: true
+  # Sync wave: 16 | Default namespace: openshift-machine-config-operator
+
+cluster-resource-override:
+  enabled: true
+  # Sync wave: 16 | Default namespace: clusterresourceoverride-operator
+
+motd:
+  enabled: true
+  # Sync wave: 17 | Default namespace: openshift
+
+kubeletconfig:
+  enabled: true
+  # Sync wave: 18 | Default namespace: openshift-machine-config-operator
+
+olm-manual-installplan:
+  enabled: true
+  # Sync wave: 19 | Default namespace: openshift-operators
+
+devspace-namespaces:
+  enabled: true
+  # Sync wave: 20 | Default namespace: openshift-devspaces
+
+kyverno-operator:
+  enabled: true
+  # Sync wave: 25 | Default namespace: kyverno
+
+redhat-gitops:
+  enabled: true
+  # Sync wave: 26 | Default namespace: openshift-gitops
+
+gpu-operators:
+  enabled: true
+  # Sync wave: 26 | Default namespace: nvidia-gpu-operator
+
+autoscaler:
+  enabled: true
+  # Sync wave: 27 | Default namespace: openshift-machine-api
+
+update-clap-off-tags:
+  enabled: true
+  # Sync wave: 28 | Default namespace: openshift-machine-api
+
+configure-aap:
+  enabled: true
+  # Sync wave: 29 | Default namespace: aap
+
+core-user-password-login:
+  enabled: true
+  # Sync wave: 30 | Default namespace: openshift-machine-config-operator
+
+misc-configs:
+  enabled: true
+  # Sync wave: 31 | Default namespace: openshift-config
+
+join-management-hub:
+  enabled: true
+  # Sync wave: 32 | Default namespace: open-cluster-management-agent

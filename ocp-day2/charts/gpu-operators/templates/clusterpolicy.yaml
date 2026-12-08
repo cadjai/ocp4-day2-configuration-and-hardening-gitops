@@ -1,0 +1,10 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: {{ .Values.gpuOperator.clusterPolicyName }}
+  namespace: {{ .Values.gpuOperator.namespace }}
+spec:
+  operator:
+    defaultRuntime: crio
+{{- end }}

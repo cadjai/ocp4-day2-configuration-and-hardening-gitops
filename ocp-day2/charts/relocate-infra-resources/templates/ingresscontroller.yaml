@@ -1,0 +1,24 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.relocateIngressController }}
+{{- $infraLabel := include "day2.infraLabel" . -}}
+{{- $infraTaint := include "day2.infraTaintValue" . -}}
+apiVersion: operator.openshift.io/v1
+kind: IngressController
+metadata:
+  name: default
+  namespace: openshift-ingress-operator
+spec:
+  replicas: {{ .Values.ingressReplicas }}
+  nodePlacement:
+    nodeSelector:
+      matchLabels:
+        node-role.kubernetes.io/{{ $infraLabel }}: ""
+    tolerations:
+      - effect: NoSchedule
+        key: {{ $infraLabel }}
+        value: {{ $infraTaint | quote }}
+      - effect: NoExecute
+        key: {{ $infraLabel }}
+        value: {{ $infraTaint | quote }}
+{{- end }}
+{{- end }}

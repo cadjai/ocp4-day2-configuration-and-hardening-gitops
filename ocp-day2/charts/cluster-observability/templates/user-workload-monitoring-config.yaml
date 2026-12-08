@@ -1,0 +1,40 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- $sc := include "day2.defaultStorageClass" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-workload-monitoring-config
+  namespace: openshift-user-workload-monitoring
+data:
+  config.yaml: |
+    alertmanager:
+      enabled: true
+      enableAlertmanagerConfig: true
+      logLevel: info
+      resources:
+        requests:
+          cpu: 200m
+          memory: 500Mi
+    prometheus:
+      logLevel: info
+      resources:
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      retention: {{ .Values.monitoring.userWorkload.retentionPrometheus }}
+      retentionSize: 10GB
+    thanosRuler:
+      logLevel: info
+      resources:
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      volumeClaimTemplate:
+        spec:
+          storageClassName: {{ $sc }}
+          volumeMode: Filesystem
+          resources:
+            requests:
+              storage: 10Gi
+      retention: {{ .Values.monitoring.userWorkload.retentionThanos }}
+{{- end }}

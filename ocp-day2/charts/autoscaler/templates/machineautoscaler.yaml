@@ -1,3 +1,4 @@
+{{- if eq (include "day2.enabled" .) "true" }}
 {{- range .Values.machineAutoscalers }}
 ---
 apiVersion: autoscaling.openshift.io/v1beta1
@@ -5,10 +6,6 @@ kind: MachineAutoscaler
 metadata:
   name: {{ .name }}
   namespace: openshift-machine-api
-  labels:
-    {{- include "chart.labels" $ | nindent 4 }}
-  annotations:
-    {{- include "chart.syncWave" $ | nindent 4 }}
 spec:
   minReplicas: {{ .minReplicas | default 0 }}
   maxReplicas: {{ .maxReplicas | default 12 }}
@@ -16,4 +13,5 @@ spec:
     apiVersion: machine.openshift.io/v1beta1
     kind: MachineSet
     name: {{ .name }}
+{{- end }}
 {{- end }}

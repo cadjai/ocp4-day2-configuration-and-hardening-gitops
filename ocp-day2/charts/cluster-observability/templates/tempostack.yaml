@@ -1,0 +1,51 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.tempo.enabled }}
+apiVersion: tempo.grafana.com/v1alpha1
+kind: TempoStack
+metadata:
+  name: {{ .Values.tempo.name }}
+  namespace: {{ .Values.tempo.namespace }}
+spec:
+  storage:
+    secret:
+      name: {{ .Values.tempo.s3SecretName }}
+      type: s3
+      {{- if .Values.tempo.useStsCreds }}
+      credentialMode: token-cco
+      {{- end }}
+    tls:
+      caName: {{ .Values.tempo.s3CaConfigMap }}
+      enabled: true
+  storageSize: {{ .Values.tempo.storageSize }}
+  resources:
+    total:
+      requests:
+        memory: 2Gi
+        cpu: 2000m
+  replicationFactor: 1
+  retention:
+    global:
+      traces: 48h
+    perTenant: {}
+  template:
+    gateway:
+      enabled: true
+    queryFrontend:
+      jaegerQuery:
+        enabled: true
+  observability:
+    grafana: {}
+    metrics:
+      createServiceMonitors: true
+      createPrometheusRules: true
+    tracing: {}
+  managementState: Managed
+  tenants:
+    mode: openshift
+    authentication:
+      {{- range .Values.tempo.tenants }}
+      - tenantName: {{ .tenantName }}
+        tenantId: {{ .tenantId | quote }}
+      {{- end }}
+{{- end }}
+{{- end }}

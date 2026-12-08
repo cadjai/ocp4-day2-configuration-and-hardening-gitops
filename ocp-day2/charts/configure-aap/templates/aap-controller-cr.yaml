@@ -1,0 +1,9 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: automationcontroller.ansible.com/v1beta1
+kind: AutomationController
+metadata:
+  name: {{ .Values.controller.name }}
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.controller.replicas }}
+{{- end }}

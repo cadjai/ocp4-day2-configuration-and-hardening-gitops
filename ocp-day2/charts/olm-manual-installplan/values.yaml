@@ -1,0 +1,4 @@
+enabled: true
+namespace: openshift-operators
+image: registry.redhat.io/openshift4/ose-cli:latest
+serviceAccountName: olm-manual-installplan-sa

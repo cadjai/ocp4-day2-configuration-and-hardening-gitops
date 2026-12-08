@@ -1,6 +1,6 @@
 apiVersion: v2
 name: cluster-admins
-description: Day-two chart from 01-post-deploy-configure-cluster-admins.yml (low)
+description: Grant cluster-admin and project admin roles to designated users
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

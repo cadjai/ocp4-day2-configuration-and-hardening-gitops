@@ -1,0 +1,9 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- range $key, $proj := .Values.projects }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $proj.namespace | default (printf "%s-devspaces" $proj.username) }}
+{{- end }}
+{{- end }}

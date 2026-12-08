@@ -1,0 +1,77 @@
+enabled: true
+infraLabel: infra
+infraTaintValue: reserved
+defaultStorageClass: gp3-csi
+
+monitoring:
+  retention: 15d
+  prometheusStorageSize: 400Gi
+  enableAdditionalAlertmanager: false
+  clusterBaseDomain: example.com
+  userWorkload:
+    retentionPrometheus: 15d
+    retentionThanos: 15d
+  adapter:
+    enabled: false
+
+logging:
+  enabled: true
+  namespace: openshift-logging
+  collectorServiceAccount: cluster-logging-collector
+  collectorCpuRequest: 100m
+  collectorMemRequest: 1Gi
+  metricExporterCpuRequest: 500m
+  metricExporterMemRequest: 500Mi
+  lokiStackInstance: loki-logging
+  forwardToLokistack: true
+  uiPluginSchema: otel
+  splunk:
+    enabled: false
+    secretName: vector-loki-splunk
+    secretKey: hecToken
+    endpointUrl: https://hec.example.com
+    endpointPort: "8088"
+    index: openshift
+    source: '{.log_type||"undefined"}'
+    skipTls: true
+    caConfigMapName: ""
+    caConfigMapKey: ca.crt
+
+tempo:
+  enabled: true
+  name: tempo-sample-ts
+  namespace: openshift-tempo-operator
+  gatewayName: tempo-sample-ts-gateway
+  s3SecretName: tempo-s3-secret
+  s3CaConfigMap: tempo-s3-ca
+  storageSize: 10Gi
+  useStsCreds: false
+  awsRegion: us-east-1
+  awsS3Endpoint: https://s3.us-east-1.amazonaws.com
+  applyStsWorkaround: false
+  tenants: []
+
+opentelemetry:
+  enabled: true
+  namespace: openshift-opentelemetry-operator
+  crNamespace: openshift-otel
+  collectorName: otel
+  deploymentMode: deployment
+  serviceAccount: otel-collector
+
+netobserv:
+  enabled: true
+  namespace: netobserv
+  flowMetricName: external-ingress-traffic
+  deploymentModel: Direct
+  withoutLoki: false
+  lokiStackInstance: loki-logging
+  lokiStackNamespace: openshift-logging
+  enableTenantSlice: false
+  disableAlerts: false
+  ipsec: false
+  dnsTracking: false
+  rttTracking: false
+  packetDropTracking: false
+
+tenantNamespaces: []

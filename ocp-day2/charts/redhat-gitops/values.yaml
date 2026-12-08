@@ -1,0 +1,4 @@
+enabled: true
+argoNamespace: openshift-gitops
+infraLabel: infra
+infraTaintValue: reserved

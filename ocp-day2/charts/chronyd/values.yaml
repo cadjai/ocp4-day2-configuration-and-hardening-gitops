@@ -1,38 +1,5 @@
-chronydPath: /etc/chrony.conf
 enabled: true
-fipsEnabled: true
-global:
-  image_repo: registry.example.invalid
-  scenario: &id001
-    applyAdminNetworkPolicy: true
-    applyAutoscaler: true
-    applyClap: true
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureCheCluster: false
-    configureCro: true
-    configureExternalSecrets: true
-    configureStsComponents: false
-    deployInfraNodes: true
-    deployOdfNodes: true
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    installPlanApproval: Manual
-    isHubCluster: false
-    ocpReleaseVersion: 4.x.y
-    runOperatorsOnInfra: true
-    updateClapOff: true
-    useStsCreds: false
-ignitionConfigVersion: 3.2.0
-image_repo: registry.example.invalid
-nameOverride: ''
 nodeRoles:
-- master
-- worker
-ntpMaxpoll: '4'
-ntpServers:
-- ntp1.example.invalid
-- ntp2.example.invalid
-scenario: *id001
-syncWave: '10'
+  - master
+  - worker
+ntpServers: []

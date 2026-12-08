@@ -1,0 +1,110 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ocp-day2-post-olm
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - chart: sts-credentials
+            namespace: openshift-cluster-csi-drivers
+            wave: "6"
+          - chart: cluster-observability
+            namespace: openshift-monitoring
+            wave: "8"
+          - chart: relocate-infra-resources
+            namespace: openshift-ingress-operator
+            wave: "9"
+          - chart: special-worker-nodes
+            namespace: openshift-machine-api
+            wave: "10"
+          - chart: banner
+            namespace: openshift-console
+            wave: "11"
+          - chart: checluster
+            namespace: openshift-devspaces
+            wave: "12"
+          - chart: disable-self-provisioning
+            namespace: default
+            wave: "13"
+          - chart: chronyd
+            namespace: openshift-machine-config-operator
+            wave: "14"
+          - chart: timeout
+            namespace: openshift-config
+            wave: "15"
+          - chart: node-resource-allocation
+            namespace: openshift-machine-config-operator
+            wave: "16"
+          - chart: cluster-resource-override
+            namespace: clusterresourceoverride-operator
+            wave: "16"
+          - chart: motd
+            namespace: openshift
+            wave: "17"
+          - chart: kubeletconfig
+            namespace: openshift-machine-config-operator
+            wave: "18"
+          - chart: olm-manual-installplan
+            namespace: openshift-operators
+            wave: "19"
+          - chart: devspace-namespaces
+            namespace: openshift-devspaces
+            wave: "20"
+          - chart: kyverno-operator
+            namespace: kyverno
+            wave: "25"
+          - chart: redhat-gitops
+            namespace: openshift-gitops
+            wave: "26"
+          - chart: gpu-operators
+            namespace: nvidia-gpu-operator
+            wave: "26"
+          - chart: autoscaler
+            namespace: openshift-machine-api
+            wave: "27"
+          - chart: update-clap-off-tags
+            namespace: openshift-machine-api
+            wave: "28"
+          - chart: configure-aap
+            namespace: aap
+            wave: "29"
+          - chart: core-user-password-login
+            namespace: openshift-machine-config-operator
+            wave: "30"
+          - chart: misc-configs
+            namespace: openshift-config
+            wave: "31"
+          - chart: join-management-hub
+            namespace: open-cluster-management-agent
+            wave: "32"
+  template:
+    metadata:
+      name: "day2-{{ .chart }}"
+      namespace: openshift-gitops
+      annotations:
+        argocd.argoproj.io/sync-wave: "{{ .wave }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git
+        targetRevision: helm-charts 
+        path: "charts/{{ .chart }}"
+        helm:
+          valueFiles:
+            - ../../ocp-day2-cluster-configuration/values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

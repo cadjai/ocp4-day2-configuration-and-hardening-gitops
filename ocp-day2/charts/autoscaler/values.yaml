@@ -1,46 +1,26 @@
+enabled: true
 clusterAutoscaler:
-  amdGpuMax: 4
-  amdGpuMin: 0
-  coresMax: 384
-  coresMin: 8
-  delayAfterAdd: 10m
-  delayAfterDelete: 5m
-  delayAfterFailure: 30s
-  logVerbosity: 5
+  enabled: true
+  logLevel: 5
   maxNodesTotal: 24
-  memMax: 3072
-  memMin: 4
-  nvidiaGpuMax: 16
-  nvidiaGpuMin: 0
-  scaleDownEnabled: true
-  unneededTime: 5m
-  utilizationThreshold: '0.7'
-enabled: false
-global:
-  image_repo: registry.example.invalid
-  scenario: &id001
-    applyAdminNetworkPolicy: true
-    applyAutoscaler: true
-    applyClap: true
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureCheCluster: false
-    configureCro: true
-    configureExternalSecrets: true
-    configureStsComponents: false
-    deployInfraNodes: true
-    deployOdfNodes: true
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    installPlanApproval: Manual
-    isHubCluster: false
-    ocpReleaseVersion: 4.x.y
-    runOperatorsOnInfra: true
-    updateClapOff: true
-    useStsCreds: false
-image_repo: registry.example.invalid
+  cores:
+    min: 8
+    max: 384
+  memory:
+    min: 4
+    max: 3072
+  gpus:
+    - type: nvidia.com/gpu
+      min: 0
+      max: 16
+    - type: amd.com/gpu
+      min: 0
+      max: 4
+  scaleDown:
+    enabled: true
+    delayAfterAdd: 10m
+    delayAfterDelete: 5m
+    delayAfterFailure: 30s
+    unneededTime: 5m
+    utilizationThreshold: "0.7"
 machineAutoscalers: []
-nameOverride: ''
-scenario: *id001
-syncWave: '13'

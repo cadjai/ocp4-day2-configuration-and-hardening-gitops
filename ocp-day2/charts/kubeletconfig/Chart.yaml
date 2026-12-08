@@ -1,6 +1,6 @@
 apiVersion: v2
 name: kubeletconfig
-description: KubeletConfig from example-cluster kubeletconfig-worker.yaml
+description: Apply KubeletConfig eviction and container GC settings
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

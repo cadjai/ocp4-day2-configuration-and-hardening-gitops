@@ -1,0 +1,6 @@
+enabled: true
+nodeRoles:
+  - master
+  - worker
+  - infra
+coreUserPasswordHash: ""

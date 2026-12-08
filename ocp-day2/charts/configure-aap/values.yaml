@@ -1,0 +1,5 @@
+enabled: true
+namespace: aap
+controller:
+  name: example-controller
+  replicas: 1

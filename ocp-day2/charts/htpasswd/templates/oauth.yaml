@@ -1,0 +1,14 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: {{ .Values.oauth.name }}
+spec:
+  identityProviders:
+    - name: {{ .Values.oauth.providerName }}
+      mappingMethod: {{ .Values.oauth.mappingMethod }}
+      type: HTPasswd
+      htpasswd:
+        fileData:
+          name: {{ .Values.oauth.secretName }}
+{{- end }}

@@ -1,6 +1,6 @@
 apiVersion: v2
 name: sts-credentials
-description: STS SA annotations, cloud-cred secrets, optional Subscription ROLEARN
+description: Configure AWS STS cloud credential secrets and ServiceAccount IAM role annotations
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

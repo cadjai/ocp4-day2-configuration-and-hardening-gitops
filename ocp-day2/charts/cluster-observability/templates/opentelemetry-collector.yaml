@@ -1,0 +1,40 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.opentelemetry.enabled }}
+{{- $infraLabel := include "day2.infraLabel" . -}}
+{{- $infraTaint := include "day2.infraTaintValue" . -}}
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: {{ .Values.opentelemetry.collectorName }}
+  namespace: {{ .Values.opentelemetry.crNamespace }}
+spec:
+  nodeSelector:
+    node-role.kubernetes.io/{{ $infraLabel }}: ""
+  tolerations:
+    - effect: NoSchedule
+      key: {{ $infraLabel }}
+      value: {{ $infraTaint | quote }}
+    - effect: NoExecute
+      key: {{ $infraLabel }}
+      value: {{ $infraTaint | quote }}
+  mode: {{ .Values.opentelemetry.deploymentMode }}
+  serviceAccount: {{ .Values.opentelemetry.serviceAccount }}
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc: {}
+          http: {}
+    processors:
+      batch: {}
+    exporters:
+      otlp/dev:
+        endpoint: {{ .Values.tempo.gatewayName }}.{{ .Values.tempo.namespace }}.svc.cluster.local:8090
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [otlp/dev]
+{{- end }}
+{{- end }}

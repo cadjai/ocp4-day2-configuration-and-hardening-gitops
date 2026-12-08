@@ -1,0 +1,80 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.deployInfraNodes }}
+{{- $region := .Values.global.awsRegion | default .Values.cluster.region -}}
+{{- $taintKey := .Values.global.infraLabel | default .Values.infraNode.taintKey -}}
+{{- $taintVal := .Values.global.infraTaintValue | default .Values.infraNode.taintValue -}}
+{{- range $idx, $az := .Values.availabilityZones }}
+---
+apiVersion: machine.openshift.io/v1beta1
+kind: MachineSet
+metadata:
+  labels:
+    machine.openshift.io/cluster-api-cluster: {{ $.Values.cluster.infraId }}
+  name: {{ $.Values.cluster.infraId }}-{{ $.Values.infraNode.role }}-{{ $az.zone }}
+  namespace: openshift-machine-api
+spec:
+  replicas: {{ $.Values.infraNode.replicasPerAz }}
+  selector:
+    matchLabels:
+      machine.openshift.io/cluster-api-cluster: {{ $.Values.cluster.infraId }}
+      machine.openshift.io/cluster-api-machineset: {{ $.Values.cluster.infraId }}-{{ $.Values.infraNode.role }}-{{ $az.zone }}
+  template:
+    metadata:
+      labels:
+        machine.openshift.io/cluster-api-cluster: {{ $.Values.cluster.infraId }}
+        machine.openshift.io/cluster-api-machine-role: {{ $.Values.infraNode.role }}
+        machine.openshift.io/cluster-api-machine-type: {{ $.Values.infraNode.type }}
+        machine.openshift.io/cluster-api-machineset: {{ $.Values.cluster.infraId }}-{{ $.Values.infraNode.role }}-{{ $az.zone }}
+    spec:
+      metadata:
+        labels:
+          node-role.kubernetes.io/{{ $.Values.infraNode.role }}: ""
+      taints:
+        - effect: NoSchedule
+          key: {{ $taintKey }}
+          value: {{ $taintVal | quote }}
+        - effect: NoExecute
+          key: {{ $taintKey }}
+          value: {{ $taintVal | quote }}
+      providerSpec:
+        value:
+          ami:
+            id: {{ $.Values.cluster.amiId }}
+          apiVersion: awsproviderconfig.openshift.io/v1beta1
+          blockDevices:
+            - ebs:
+                encrypted: true
+                kmsKey:
+                  arn: {{ $.Values.infraNode.kmsKeyArn | default "" | quote }}
+                volumeSize: {{ $.Values.infraNode.blockSize }}
+                volumeType: {{ $.Values.infraNode.volumeType }}
+          credentialsSecret:
+            name: aws-cloud-credentials
+          deviceIndex: 0
+          iamInstanceProfile:
+            id: {{ $.Values.cluster.iamInstanceProfile }}
+          instanceType: {{ $.Values.infraNode.instanceType }}
+          kind: AWSMachineProviderConfig
+          metadata:
+            creationTimestamp: null
+          placement:
+            availabilityZone: {{ $az.zone }}
+            region: {{ $region }}
+          securityGroups:
+            - filters:
+                - name: tag:Name
+                  values:
+                    - {{ $.Values.cluster.securityGroup }}
+          subnet:
+            id: {{ $az.subnetId }}
+          tags:
+            - name: kubernetes.io/cluster/{{ $.Values.cluster.infraId }}
+              value: owned
+          userDataSecret:
+            name: worker-user-data
+          loadBalancers:
+            - name: {{ $.Values.cluster.infraId }}-ingress
+              type: network
+{{- end }}
+{{- end }}
+{{- end }}

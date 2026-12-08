@@ -1,0 +1,17 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: update-clap-off-tags
+  namespace: {{ .Values.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: update-tags
+          image: registry.redhat.io/openshift4/ose-cli:latest
+          command: ["/bin/bash", "-c", "echo Update CLAP tags"]
+{{- end }}

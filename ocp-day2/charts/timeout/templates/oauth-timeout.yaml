@@ -1,0 +1,12 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.oauthServer.update }}
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+spec:
+  tokenConfig:
+    accessTokenInactivityTimeout: {{ .Values.oauthServer.inactivityTimeout | quote }}
+    accessTokenMaxAgeSeconds: {{ .Values.oauthServer.maxAgeSeconds | int }}
+{{- end }}
+{{- end }}

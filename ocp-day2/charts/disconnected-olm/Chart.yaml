@@ -1,6 +1,6 @@
 apiVersion: v2
 name: disconnected-olm
-description: Day-two chart from 02-post-deploy-disconnected-olm.yml (medium)
+description: Configure disconnected OLM, OperatorHub, Samples CO, and Disconnected Registry IDMS/ITMS
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

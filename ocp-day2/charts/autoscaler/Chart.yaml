@@ -1,6 +1,6 @@
 apiVersion: v2
 name: autoscaler
-description: ClusterAutoscaler and MachineAutoscalers
+description: Configure ClusterAutoscaler and MachineAutoscalers
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

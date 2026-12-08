@@ -1,0 +1,119 @@
+apiVersion: v2
+name: ocp-day2-cluster-configuration
+description: OpenShift Day-2 cluster configuration chart aggregating all Day-2 subcharts
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: htpasswd
+    version: "0.1.0"
+    repository: "file://../charts/htpasswd"
+    condition: htpasswd.enabled
+  - name: cluster-admins
+    version: "0.1.0"
+    repository: "file://../charts/cluster-admins"
+    condition: cluster-admins.enabled
+  - name: disconnected-olm
+    version: "0.1.0"
+    repository: "file://../charts/disconnected-olm"
+    condition: disconnected-olm.enabled
+  - name: infra-and-odf-nodes
+    version: "0.1.0"
+    repository: "file://../charts/infra-and-odf-nodes"
+    condition: infra-and-odf-nodes.enabled
+  - name: sts-credentials
+    version: "0.1.0"
+    repository: "file://../charts/sts-credentials"
+    condition: sts-credentials.enabled
+  - name: cluster-observability
+    version: "0.1.0"
+    repository: "file://../charts/cluster-observability"
+    condition: cluster-observability.enabled
+  - name: relocate-infra-resources
+    version: "0.1.0"
+    repository: "file://../charts/relocate-infra-resources"
+    condition: relocate-infra-resources.enabled
+  - name: special-worker-nodes
+    version: "0.1.0"
+    repository: "file://../charts/special-worker-nodes"
+    condition: special-worker-nodes.enabled
+  - name: banner
+    version: "0.1.0"
+    repository: "file://../charts/banner"
+    condition: banner.enabled
+  - name: checluster
+    version: "0.1.0"
+    repository: "file://../charts/checluster"
+    condition: checluster.enabled
+  - name: disable-self-provisioning
+    version: "0.1.0"
+    repository: "file://../charts/disable-self-provisioning"
+    condition: disable-self-provisioning.enabled
+  - name: chronyd
+    version: "0.1.0"
+    repository: "file://../charts/chronyd"
+    condition: chronyd.enabled
+  - name: timeout
+    version: "0.1.0"
+    repository: "file://../charts/timeout"
+    condition: timeout.enabled
+  - name: node-resource-allocation
+    version: "0.1.0"
+    repository: "file://../charts/node-resource-allocation"
+    condition: node-resource-allocation.enabled
+  - name: cluster-resource-override
+    version: "0.1.0"
+    repository: "file://../charts/cluster-resource-override"
+    condition: cluster-resource-override.enabled
+  - name: motd
+    version: "0.1.0"
+    repository: "file://../charts/motd"
+    condition: motd.enabled
+  - name: kubeletconfig
+    version: "0.1.0"
+    repository: "file://../charts/kubeletconfig"
+    condition: kubeletconfig.enabled
+  - name: olm-manual-installplan
+    version: "0.1.0"
+    repository: "file://../charts/olm-manual-installplan"
+    condition: olm-manual-installplan.enabled
+  - name: devspace-namespaces
+    version: "0.1.0"
+    repository: "file://../charts/devspace-namespaces"
+    condition: devspace-namespaces.enabled
+  - name: kyverno-operator
+    version: "0.1.0"
+    repository: "file://../charts/kyverno-operator"
+    condition: kyverno-operator.enabled
+  - name: redhat-gitops
+    version: "0.1.0"
+    repository: "file://../charts/redhat-gitops"
+    condition: redhat-gitops.enabled
+  - name: gpu-operators
+    version: "0.1.0"
+    repository: "file://../charts/gpu-operators"
+    condition: gpu-operators.enabled
+  - name: autoscaler
+    version: "0.1.0"
+    repository: "file://../charts/autoscaler"
+    condition: autoscaler.enabled
+  - name: update-clap-off-tags
+    version: "0.1.0"
+    repository: "file://../charts/update-clap-off-tags"
+    condition: update-clap-off-tags.enabled
+  - name: configure-aap
+    version: "0.1.0"
+    repository: "file://../charts/configure-aap"
+    condition: configure-aap.enabled
+  - name: core-user-password-login
+    version: "0.1.0"
+    repository: "file://../charts/core-user-password-login"
+    condition: core-user-password-login.enabled
+  - name: misc-configs
+    version: "0.1.0"
+    repository: "file://../charts/misc-configs"
+    condition: misc-configs.enabled
+  - name: join-management-hub
+    version: "0.1.0"
+    repository: "file://../charts/join-management-hub"
+    condition: join-management-hub.enabled

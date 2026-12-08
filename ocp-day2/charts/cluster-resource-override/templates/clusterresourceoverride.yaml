@@ -1,0 +1,13 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: operator.autoscaling.openshift.io/v1
+kind: ClusterResourceOverride
+metadata:
+  name: cluster
+  namespace: {{ .Values.namespace }}
+spec:
+  podResourceOverride:
+    spec:
+      memoryRequestToLimitPercent: {{ .Values.memoryRequestToLimitPercent }}
+      cpuRequestToLimitPercent: {{ .Values.cpuRequestToLimitPercent }}
+      limitCPUToMemoryPercent: {{ .Values.limitCPUToMemoryPercent }}
+{{- end }}

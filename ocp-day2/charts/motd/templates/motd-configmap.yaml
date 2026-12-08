@@ -1,11 +1,9 @@
+{{- if eq (include "day2.enabled" .) "true" }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: motd
-  namespace: openshift
-  labels:
-    {{- include "chart.labels" . | nindent 4 }}
-  annotations:
-    {{- include "chart.syncWave" . | nindent 4 }}
+  namespace: {{ .Values.namespace }}
 data:
   message: {{ .Values.message | quote }}
+{{- end }}

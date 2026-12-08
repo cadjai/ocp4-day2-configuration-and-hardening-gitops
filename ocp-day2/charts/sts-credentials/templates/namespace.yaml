@@ -1,0 +1,11 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- range $key, $comp := .Values.components }}
+{{- if and $comp.createNamespace $comp.namespace }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $comp.namespace }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,11 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: org.eclipse.che/v2
+kind: CheCluster
+metadata:
+  name: devspaces
+  namespace: {{ .Values.namespace }}
+spec:
+  components:
+    metrics:
+      enable: true
+{{- end }}

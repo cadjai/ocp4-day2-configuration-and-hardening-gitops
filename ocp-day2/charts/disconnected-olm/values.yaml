@@ -1,77 +1,13 @@
-catalogSources: []
-disableAllDefaultSources: true
 enabled: true
-global:
-  image_repo: registry.example.invalid
-  scenario:
-    applyAdminNetworkPolicy: true
-    applyAutoscaler: true
-    applyClap: true
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureCheCluster: false
-    configureCro: true
-    configureExternalSecrets: true
-    configureStsComponents: false
-    deployInfraNodes: true
-    deployOdfNodes: true
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    installPlanApproval: Manual
-    isHubCluster: false
-    ocpReleaseVersion: 4.x.y
-    runOperatorsOnInfra: true
-    updateClapOff: true
-    useStsCreds: false
-imageDigestMirrorSets: []
-image_repo: registry.example.invalid
-job:
-  backoffLimit: 3
+operatorHub:
+  disableAllDefaultSources: true
+samplesOperator:
+  managementState: Removed
+disconnectedRegistry:
   enabled: false
-  env: {}
-  existingSecret: ''
-  namespace: openshift-platform-infra
-  rbac:
-    rules:
-    - apiGroups:
-      - config.openshift.io
-      resources:
-      - operatorhubs
-      verbs:
-      - get
-      - list
-      - watch
-    - apiGroups:
-      - operators.coreos.com
-      resources:
-      - catalogsources
-      verbs:
-      - get
-      - list
-      - watch
-  ttlSecondsAfterFinished: 600
-nameOverride: ''
-samplesRemoved: true
-scenario:
-  applyAdminNetworkPolicy: true
-  applyAutoscaler: true
-  applyClap: true
-  baseDomain: example.invalid
-  clusterName: example-cluster
-  configureCheCluster: false
-  configureCro: true
-  configureExternalSecrets: true
-  configureStsComponents: false
-  deployInfraNodes: true
-  deployOdfNodes: true
-  imageRepo: registry.example.invalid
-  infraLabel: infra
-  infraTaintValue: reserved
-  installPlanApproval: Manual
-  isHubCluster: false
-  ocpReleaseVersion: 4.x.y
-  runOperatorsOnInfra: true
-  updateClapOff: true
-  useStsCreds: false
-syncWave: '3'
+  idms:
+    name: disconnected-operators-idms
+    imageDigestMirrors: []
+  itms:
+    name: disconnected-operators-itms
+    imageTagMirrors: []

@@ -1,0 +1,10 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.managedClusterName }}
+apiVersion: cluster.open-cluster-management.io/v1
+kind: ManagedCluster
+metadata:
+  name: {{ .Values.managedClusterName }}
+spec:
+  hubAcceptsClient: true
+{{- end }}
+{{- end }}

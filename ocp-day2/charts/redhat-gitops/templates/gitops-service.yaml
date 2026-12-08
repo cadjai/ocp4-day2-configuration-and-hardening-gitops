@@ -1,0 +1,14 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- $infraLabel := include "day2.infraLabel" . -}}
+{{- $infraTaint := include "day2.infraTaintValue" . -}}
+apiVersion: pipelines.openshift.io/v1alpha1
+kind: GitopsService
+metadata:
+  name: cluster
+spec:
+  runOnInfra: true
+  tolerations:
+    - effect: NoSchedule
+      key: {{ $infraLabel }}
+      value: {{ $infraTaint | quote }}
+{{- end }}

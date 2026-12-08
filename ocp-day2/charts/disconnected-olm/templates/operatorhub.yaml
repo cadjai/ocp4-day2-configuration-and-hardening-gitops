@@ -1,0 +1,11 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- $regEnabled := dig "disconnectedRegistry" "enabled" .Values.disconnectedRegistry.enabled .Values.global -}}
+{{- if not $regEnabled }}
+apiVersion: config.openshift.io/v1
+kind: OperatorHub
+metadata:
+  name: cluster
+spec:
+  disableAllDefaultSources: {{ .Values.operatorHub.disableAllDefaultSources }}
+{{- end }}
+{{- end }}

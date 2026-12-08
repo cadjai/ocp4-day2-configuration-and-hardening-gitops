@@ -1,0 +1,5 @@
+enabled: true
+oauthServer:
+  update: false
+  inactivityTimeout: "15m"
+  maxAgeSeconds: 86400

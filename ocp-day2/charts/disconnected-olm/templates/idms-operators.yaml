@@ -1,0 +1,12 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- $regEnabled := dig "disconnectedRegistry" "enabled" .Values.disconnectedRegistry.enabled .Values.global -}}
+{{- if and $regEnabled .Values.disconnectedRegistry.idms.imageDigestMirrors }}
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: {{ .Values.disconnectedRegistry.idms.name }}
+spec:
+  imageDigestMirrors:
+{{ toYaml .Values.disconnectedRegistry.idms.imageDigestMirrors | indent 4 }}
+{{- end }}
+{{- end }}

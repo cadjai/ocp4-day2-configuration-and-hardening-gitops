@@ -1,0 +1,14 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.dnsOperator.enabled }}
+apiVersion: operator.openshift.io/v1
+kind: DNS
+metadata:
+  name: default
+spec:
+  nodePlacement:
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations:
+      - operator: Exists
+{{- end }}
+{{- end }}

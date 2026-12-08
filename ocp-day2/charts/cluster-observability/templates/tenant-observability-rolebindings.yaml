@@ -1,0 +1,24 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- range $tenant := .Values.tenantNamespaces }}
+{{- $subjectKind := ternary "Group" "User" ($tenant.assignPermToGroup | default false) }}
+{{- $subjects := ternary $tenant.groups $tenant.users ($tenant.assignPermToGroup | default false) }}
+{{- range $subj := $subjects }}
+{{- range $role := list "netobserv-metrics-reader" "netobserv-loki-reader" "cluster-logging-application-view" "monitoring-edit" "cluster-monitoring-view" }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: {{ $tenant.ns }}
+  name: {{ $subj }}-{{ $role }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $role }}
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: {{ $subjectKind }}
+    name: {{ $subj }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

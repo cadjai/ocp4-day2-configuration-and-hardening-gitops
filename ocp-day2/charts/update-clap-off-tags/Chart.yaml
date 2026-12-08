@@ -1,0 +1,6 @@
+apiVersion: v2
+name: update-clap-off-tags
+description: Update CLAP_OFF, CLAP_ON, and CLAP_MANAGED tags
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

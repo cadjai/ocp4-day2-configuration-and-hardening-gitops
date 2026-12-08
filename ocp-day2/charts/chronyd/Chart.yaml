@@ -1,6 +1,6 @@
 apiVersion: v2
 name: chronyd
-description: Chronyd MachineConfig from example-cluster chronyd-mc-*.yml
+description: Configure Chrony NTP time synchronization via MachineConfig
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

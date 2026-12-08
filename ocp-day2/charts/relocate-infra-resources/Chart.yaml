@@ -1,0 +1,6 @@
+apiVersion: v2
+name: relocate-infra-resources
+description: Relocate IngressController and ImageRegistry to infra nodes
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

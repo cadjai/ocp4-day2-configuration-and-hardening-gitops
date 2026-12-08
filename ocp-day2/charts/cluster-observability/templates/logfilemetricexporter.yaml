@@ -1,0 +1,29 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.logging.enabled }}
+{{- $infraLabel := include "day2.infraLabel" . -}}
+{{- $infraTaint := include "day2.infraTaintValue" . -}}
+apiVersion: logging.openshift.io/v1alpha1
+kind: LogFileMetricExporter
+metadata:
+  name: instance
+  namespace: {{ .Values.logging.namespace }}
+spec:
+  nodeSelector: {}
+  resources:
+    requests:
+      cpu: {{ .Values.logging.metricExporterCpuRequest }}
+      memory: {{ .Values.logging.metricExporterMemRequest }}
+  tolerations:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/master
+    - effect: NoSchedule
+      key: node.ocs.openshift.io/storage
+      value: "true"
+    - effect: NoSchedule
+      key: {{ $infraLabel }}
+      value: {{ $infraTaint | quote }}
+    - effect: NoExecute
+      key: {{ $infraLabel }}
+      value: {{ $infraTaint | quote }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,92 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.deployOdfNodes }}
+{{- $region := .Values.global.awsRegion | default .Values.cluster.region -}}
+{{- range $idx, $az := .Values.availabilityZones }}
+---
+apiVersion: machine.openshift.io/v1beta1
+kind: MachineSet
+metadata:
+  annotations:
+    {{- if and $.Values.odfNode.gpuCount (gt (int $.Values.odfNode.gpuCount) 0) }}
+    machine.openshift.io/GPU: {{ $.Values.odfNode.gpuCount | quote }}
+    {{- end }}
+    {{- if and $.Values.odfNode.memoryMb (gt (int $.Values.odfNode.memoryMb) 0) }}
+    machine.openshift.io/memoryMb: {{ $.Values.odfNode.memoryMb | quote }}
+    {{- end }}
+    {{- if and $.Values.odfNode.cpuCount (gt (int $.Values.odfNode.cpuCount) 0) }}
+    machine.openshift.io/vCPU: {{ $.Values.odfNode.cpuCount | quote }}
+    {{- end }}
+  labels:
+    machine.openshift.io/cluster-api-cluster: {{ $.Values.cluster.infraId }}
+  name: {{ $.Values.cluster.infraId }}-{{ $.Values.odfNode.role }}-{{ $.Values.odfNode.owner }}-{{ $az.zone }}
+  namespace: openshift-machine-api
+spec:
+  replicas: {{ $.Values.odfNode.replicasPerAz }}
+  selector:
+    matchLabels:
+      machine.openshift.io/cluster-api-cluster: {{ $.Values.cluster.infraId }}
+      machine.openshift.io/cluster-api-machineset: {{ $.Values.cluster.infraId }}-{{ $.Values.odfNode.role }}-{{ $.Values.odfNode.owner }}-{{ $az.zone }}
+  template:
+    metadata:
+      labels:
+        machine.openshift.io/cluster-api-cluster: {{ $.Values.cluster.infraId }}
+        machine.openshift.io/cluster-api-machine-role: {{ $.Values.odfNode.role }}
+        machine.openshift.io/cluster-api-machine-type: {{ $.Values.odfNode.type }}
+        machine.openshift.io/cluster-api-machineset: {{ $.Values.cluster.infraId }}-{{ $.Values.odfNode.role }}-{{ $.Values.odfNode.owner }}-{{ $az.zone }}
+    spec:
+      metadata:
+        labels:
+          node-role.kubernetes.io/odf: ""
+          node-role.kubernetes.io/infra: ""
+          node-role.kubernetes.io/worker: ""
+          cluster.ocs.openshift.io/openshift-storage: ""
+      taints:
+        - effect: NoSchedule
+          key: {{ $.Values.odfNode.taintKey | default "node.ocs.openshift.io/storage" }}
+          value: {{ $.Values.odfNode.taintValue | default "true" | quote }}
+      providerSpec:
+        value:
+          ami:
+            id: {{ $.Values.cluster.amiId }}
+          apiVersion: awsproviderconfig.openshift.io/v1beta1
+          blockDevices:
+            - ebs:
+                encrypted: true
+                kmsKey:
+                  arn: {{ $.Values.odfNode.kmsKeyArn | default "" | quote }}
+                volumeSize: {{ $.Values.odfNode.blockSize }}
+                volumeType: {{ $.Values.odfNode.volumeType }}
+          credentialsSecret:
+            name: aws-cloud-credentials
+          deviceIndex: 0
+          iamInstanceProfile:
+            id: {{ $.Values.cluster.iamInstanceProfile }}
+          instanceType: {{ $.Values.odfNode.instanceType }}
+          kind: AWSMachineProviderConfig
+          metadata:
+            creationTimestamp: null
+          placement:
+            {{- if $.Values.odfNode.useDedicatedInstance }}
+            tenancy: dedicated
+            {{- end }}
+            availabilityZone: {{ $az.zone }}
+            region: {{ $region }}
+          securityGroups:
+            - filters:
+                - name: tag:Name
+                  values:
+                    - {{ $.Values.cluster.securityGroup }}
+          subnet:
+            id: {{ $az.subnetId }}
+          tags:
+            - name: kubernetes.io/cluster/{{ $.Values.cluster.infraId }}
+              value: owned
+            - name: env_type
+              value: {{ $.Values.odfNode.env | default "dev" }}
+            - name: owner
+              value: {{ $.Values.odfNode.owner | default "example-owner" }}
+          userDataSecret:
+            name: worker-user-data
+{{- end }}
+{{- end }}
+{{- end }}

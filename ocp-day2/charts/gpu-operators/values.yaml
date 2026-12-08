@@ -1,73 +1,7 @@
-clusterPolicy:
-  name: gpu-cluster-policy
-  spec: {}
 enabled: true
-global:
-  image_repo: registry.example.invalid
-  scenario:
-    applyAdminNetworkPolicy: true
-    applyAutoscaler: true
-    applyClap: true
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureCheCluster: false
-    configureCro: true
-    configureExternalSecrets: true
-    configureStsComponents: false
-    deployInfraNodes: true
-    deployOdfNodes: true
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    installPlanApproval: Manual
-    isHubCluster: false
-    ocpReleaseVersion: 4.x.y
-    runOperatorsOnInfra: true
-    updateClapOff: true
-    useStsCreds: false
-image_repo: registry.example.invalid
-job:
-  backoffLimit: 3
-  enabled: false
-  env: {}
-  existingSecret: ''
-  namespace: openshift-platform-infra
-  rbac:
-    rules:
-    - apiGroups:
-      - nvidia.com
-      resources:
-      - clusterpolicies
-      verbs:
-      - get
-      - list
-      - watch
-  ttlSecondsAfterFinished: 600
-nameOverride: ''
-nodeFeatureDiscovery:
-  name: nfd-instance
+nfd:
   namespace: openshift-nfd
-  spec: {}
-nvidiaDriver: {}
-scenario:
-  applyAdminNetworkPolicy: true
-  applyAutoscaler: true
-  applyClap: true
-  baseDomain: example.invalid
-  clusterName: example-cluster
-  configureCheCluster: false
-  configureCro: true
-  configureExternalSecrets: true
-  configureStsComponents: false
-  deployInfraNodes: true
-  deployOdfNodes: true
-  imageRepo: registry.example.invalid
-  infraLabel: infra
-  infraTaintValue: reserved
-  installPlanApproval: Manual
-  isHubCluster: false
-  ocpReleaseVersion: 4.x.y
-  runOperatorsOnInfra: true
-  updateClapOff: true
-  useStsCreds: false
-syncWave: '12'
+  name: nfd-instance
+gpuOperator:
+  namespace: nvidia-gpu-operator
+  clusterPolicyName: gpu-cluster-policy

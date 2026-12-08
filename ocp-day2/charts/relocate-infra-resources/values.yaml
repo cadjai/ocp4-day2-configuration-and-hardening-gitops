@@ -1,0 +1,6 @@
+enabled: true
+infraLabel: infra
+infraTaintValue: reserved
+relocateIngressController: true
+ingressReplicas: 3
+relocateImageRegistry: true

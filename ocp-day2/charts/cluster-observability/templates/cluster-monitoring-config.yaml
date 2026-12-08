@@ -1,0 +1,68 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- $infraLabel := include "day2.infraLabel" . -}}
+{{- $infraTaint := include "day2.infraTaintValue" . -}}
+{{- $sc := include "day2.defaultStorageClass" . -}}
+{{- $domain := .Values.global.clusterBaseDomain | default .Values.monitoring.clusterBaseDomain -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-monitoring-config
+  namespace: openshift-monitoring
+data:
+  config.yaml: |
+    enableUserWorkload: true
+    alertmanagerMain:
+      enableUserAlertmanagerConfig: true
+      resources:
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      nodeSelector:
+        node-role.kubernetes.io/{{ $infraLabel }}: ""
+      tolerations:
+        - key: {{ $infraLabel }}
+          value: {{ $infraTaint }}
+          effect: NoSchedule
+        - key: {{ $infraLabel }}
+          value: {{ $infraTaint }}
+          effect: NoExecute
+    prometheusK8s:
+      resources:
+        requests:
+          cpu: 200m
+          memory: 4Gi
+      logLevel: info
+      retention: {{ .Values.monitoring.retention }}
+      nodeSelector:
+        node-role.kubernetes.io/{{ $infraLabel }}: ""
+      tolerations:
+        - key: {{ $infraLabel }}
+          value: {{ $infraTaint }}
+          effect: NoSchedule
+        - key: {{ $infraLabel }}
+          value: {{ $infraTaint }}
+          effect: NoExecute
+      {{- if .Values.monitoring.enableAdditionalAlertmanager }}
+      additionalAlertmanagerConfigs:
+        - apiVersion: v2
+          bearerToken:
+            key: token
+            name: observability-alertmanager-accessor
+          scheme: https
+          staticConfigs:
+            - alertmanager-open-cluster-management-observability.apps.mgt.{{ $domain }}
+          tlsConfig:
+            ca:
+              key: service-ca.crt
+              name: hub-alertmanager-router-ca
+            insecureSkipVerify: false
+      {{- end }}
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources:
+            requests:
+              storage: {{ .Values.monitoring.prometheusStorageSize }}
+          storageClassName: {{ $sc }}
+          volumeMode: Filesystem
+{{- end }}

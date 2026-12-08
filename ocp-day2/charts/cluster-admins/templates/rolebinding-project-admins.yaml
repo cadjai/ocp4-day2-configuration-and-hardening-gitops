@@ -1,0 +1,19 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if and .Values.projectAdmins.project .Values.projectAdmins.users }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: custom-project-admins
+  namespace: {{ .Values.projectAdmins.project }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: admin
+subjects:
+{{- range .Values.projectAdmins.users }}
+  - kind: User
+    name: {{ . | quote }}
+    apiGroup: rbac.authorization.k8s.io
+{{- end }}
+{{- end }}
+{{- end }}

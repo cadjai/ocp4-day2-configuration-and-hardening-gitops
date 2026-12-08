@@ -1,0 +1,18 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.netobserv.enabled }}
+apiVersion: flows.netobserv.io/v1beta2
+kind: FlowCollector
+metadata:
+  name: cluster
+spec:
+  namespace: {{ .Values.netobserv.namespace }}
+  deploymentModel: {{ .Values.netobserv.deploymentModel | quote }}
+  agent:
+    type: eBPF
+    ebpf:
+      sampling: {{ ternary 1 50 .Values.netobserv.dnsTracking }}
+      privileged: {{ .Values.netobserv.packetDropTracking }}
+  consolePlugin:
+    enable: true
+{{- end }}
+{{- end }}

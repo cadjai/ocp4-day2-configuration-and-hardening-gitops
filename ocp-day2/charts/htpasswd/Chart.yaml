@@ -1,6 +1,6 @@
 apiVersion: v2
 name: htpasswd
-description: Day-two chart from 00-post-deploy-htpasswd.yml (low)
+description: Configure HTPasswd OAuth provider and initial cluster-admin bindings
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

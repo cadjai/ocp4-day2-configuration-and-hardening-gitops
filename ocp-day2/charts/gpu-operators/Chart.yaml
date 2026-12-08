@@ -1,6 +1,6 @@
 apiVersion: v2
 name: gpu-operators
-description: Day-two chart from post-deploy-configure-gpu-operators.yml (medium)
+description: Configure NodeFeatureDiscovery, NVIDIA ClusterPolicy, and NvidiaDriver CRs
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

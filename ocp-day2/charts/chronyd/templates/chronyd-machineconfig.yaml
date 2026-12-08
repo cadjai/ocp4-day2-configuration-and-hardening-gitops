@@ -1,0 +1,15 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.ntpServers }}
+{{- range $role := .Values.nodeRoles }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: {{ $role }}
+  name: 76-{{ $role }}-etc-chrony-conf
+spec:
+  fips: true
+{{- end }}
+{{- end }}
+{{- end }}

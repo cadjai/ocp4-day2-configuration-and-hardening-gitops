@@ -1,0 +1,6 @@
+enabled: true
+dynamicAllocation:
+  enabled: true
+  nodeRoles:
+    - master
+    - worker

@@ -1,0 +1,12 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.enableClusterAutoscaler }}
+apiVersion: autoscaling.openshift.io/v1
+kind: ClusterAutoscaler
+metadata:
+  name: default
+spec:
+  podPriorityThreshold: -10
+  resourceLimits:
+    maxNodesTotal: 24
+{{- end }}
+{{- end }}

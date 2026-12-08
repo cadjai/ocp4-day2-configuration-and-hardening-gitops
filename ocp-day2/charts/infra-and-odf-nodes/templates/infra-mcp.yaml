@@ -1,0 +1,18 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfigPool
+metadata:
+  name: {{ .Values.infraMcp.name }}
+spec:
+  paused: {{ .Values.infraMcp.paused }}
+  machineConfigSelector:
+    matchExpressions:
+      - key: machineconfiguration.openshift.io/role
+        operator: In
+        values:
+          - worker
+          - {{ .Values.infraMcp.name }}
+  nodeSelector:
+    matchLabels:
+      node-role.kubernetes.io/{{ .Values.infraMcp.name }}: ""
+{{- end }}

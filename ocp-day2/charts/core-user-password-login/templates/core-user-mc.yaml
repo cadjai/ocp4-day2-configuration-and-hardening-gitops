@@ -1,0 +1,21 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.coreUserPasswordHash }}
+{{- range $role := .Values.nodeRoles }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: {{ $role }}
+  name: 99-{{ $role }}-core-user-password
+spec:
+  config:
+    ignition:
+      version: "3.2.0"
+    passwd:
+      users:
+        - name: core
+          passwordHash: {{ $.Values.coreUserPasswordHash | quote }}
+{{- end }}
+{{- end }}
+{{- end }}

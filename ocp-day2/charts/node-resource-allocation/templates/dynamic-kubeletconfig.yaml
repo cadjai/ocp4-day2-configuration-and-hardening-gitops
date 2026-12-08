@@ -1,0 +1,16 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.dynamicAllocation.enabled }}
+{{- range $role := .Values.dynamicAllocation.nodeRoles }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: {{ $role }}-dynamic-resource-allocation
+spec:
+  autoSizingReserved: true
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/{{ $role }}: ""
+{{- end }}
+{{- end }}
+{{- end }}

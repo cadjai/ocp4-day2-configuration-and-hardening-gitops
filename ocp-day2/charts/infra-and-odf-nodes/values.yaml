@@ -1,0 +1,39 @@
+enabled: true
+deployInfraNodes: true
+deployOdfNodes: true
+cluster:
+  infraId: "cluster-abcde"
+  region: "us-east-1"
+  amiId: "ami-0123456789abcdef0"
+  securityGroup: "cluster-abcde-worker-sg"
+  iamInstanceProfile: "cluster-abcde-worker-profile"
+availabilityZones: []
+infraMcp:
+  name: infra
+  paused: false
+infraNode:
+  role: infra
+  type: infra
+  replicasPerAz: 1
+  instanceType: r6i.12xlarge
+  blockSize: 120
+  volumeType: gp3
+  taintKey: infra
+  taintValue: reserved
+  kmsKeyArn: ""
+odfNode:
+  role: odf
+  type: odf
+  replicasPerAz: 1
+  instanceType: m6i.4xlarge
+  blockSize: 120
+  volumeType: gp3
+  kmsKeyArn: ""
+  taintKey: node.ocs.openshift.io/storage
+  taintValue: "true"
+  owner: example-owner
+  env: dev
+  gpuCount: 0
+  memoryMb: 0
+  cpuCount: 0
+  useDedicatedInstance: false

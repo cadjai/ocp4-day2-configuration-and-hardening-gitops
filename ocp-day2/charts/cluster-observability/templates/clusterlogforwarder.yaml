@@ -1,0 +1,90 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.logging.enabled }}
+{{- $infraLabel := include "day2.infraLabel" . -}}
+{{- $infraTaint := include "day2.infraTaintValue" . -}}
+apiVersion: observability.openshift.io/v1
+kind: ClusterLogForwarder
+metadata:
+  name: logging
+  namespace: {{ .Values.logging.namespace }}
+spec:
+  serviceAccount:
+    name: {{ .Values.logging.collectorServiceAccount }}
+  collector:
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations:
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/master
+      - effect: NoSchedule
+        key: node.ocs.openshift.io/storage
+        value: "true"
+      - effect: NoSchedule
+        key: {{ $infraLabel }}
+        value: {{ $infraTaint | quote }}
+      - effect: NoExecute
+        key: {{ $infraLabel }}
+        value: {{ $infraTaint | quote }}
+    resources:
+      requests:
+        memory: {{ .Values.logging.collectorMemRequest }}
+        cpu: {{ .Values.logging.collectorCpuRequest }}
+  filters:
+    - name: parse-json
+      type: parse
+  outputs:
+    {{- if .Values.logging.forwardToLokistack }}
+    - name: default-lokistack
+      type: lokiStack
+      tls:
+        ca:
+          key: service-ca.crt
+          configMapName: openshift-service-ca.crt
+      lokiStack:
+        authentication:
+          token:
+            from: serviceAccount
+        target:
+          name: {{ .Values.logging.lokiStackInstance }}
+          namespace: {{ .Values.logging.namespace }}
+    {{- end }}
+    {{- if .Values.logging.splunk.enabled }}
+    - name: splunk
+      type: splunk
+      splunk:
+        url: {{ .Values.logging.splunk.endpointUrl }}:{{ .Values.logging.splunk.endpointPort }}
+        authentication:
+          token:
+            secretName: {{ .Values.logging.splunk.secretName }}
+            key: {{ .Values.logging.splunk.secretKey }}
+        index: {{ .Values.logging.splunk.index }}
+        source: {{ .Values.logging.splunk.source | quote }}
+      tls:
+        insecureSkipVerify: {{ .Values.logging.splunk.skipTls }}
+        {{- if not .Values.logging.splunk.skipTls }}
+        ca:
+          configMapName: {{ .Values.logging.splunk.caConfigMapName }}
+          key: {{ .Values.logging.splunk.caConfigMapKey }}
+        {{- end }}
+    {{- end }}
+  pipelines:
+    {{- if .Values.logging.forwardToLokistack }}
+    - name: send-logs-to-internal-loki
+      inputRefs:
+        - application
+        - infrastructure
+        - audit
+      outputRefs:
+        - default-lokistack
+    {{- end }}
+    {{- if .Values.logging.splunk.enabled }}
+    - name: send-logs-to-splunk
+      inputRefs:
+        - infrastructure
+        - audit
+        - application
+      outputRefs:
+        - splunk
+    {{- end }}
+{{- end }}
+{{- end }}

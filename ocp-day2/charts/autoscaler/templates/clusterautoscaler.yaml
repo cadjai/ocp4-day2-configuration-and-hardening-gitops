@@ -1,35 +1,32 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- if .Values.clusterAutoscaler.enabled }}
 apiVersion: autoscaling.openshift.io/v1
 kind: ClusterAutoscaler
 metadata:
   name: default
-  labels:
-    {{- include "chart.labels" . | nindent 4 }}
-  annotations:
-    {{- include "chart.syncWave" . | nindent 4 }}
 spec:
   ignoreDaemonsetsUtilization: true
-  logVerbosity: {{ .Values.clusterAutoscaler.logVerbosity }}
+  logVerbosity: {{ .Values.clusterAutoscaler.logLevel }}
   podPriorityThreshold: -10
   resourceLimits:
     maxNodesTotal: {{ .Values.clusterAutoscaler.maxNodesTotal }}
     cores:
-      min: {{ .Values.clusterAutoscaler.coresMin }}
-      max: {{ .Values.clusterAutoscaler.coresMax }}
+      min: {{ .Values.clusterAutoscaler.cores.min }}
+      max: {{ .Values.clusterAutoscaler.cores.max }}
     memory:
-      min: {{ .Values.clusterAutoscaler.memMin }}
-      max: {{ .Values.clusterAutoscaler.memMax }}
+      min: {{ .Values.clusterAutoscaler.memory.min }}
+      max: {{ .Values.clusterAutoscaler.memory.max }}
+    {{- if .Values.clusterAutoscaler.gpus }}
     gpus:
-      - type: nvidia.com/gpu
-        min: {{ .Values.clusterAutoscaler.nvidiaGpuMin }}
-        max: {{ .Values.clusterAutoscaler.nvidiaGpuMax }}
-      - type: amd.com/gpu
-        min: {{ .Values.clusterAutoscaler.amdGpuMin }}
-        max: {{ .Values.clusterAutoscaler.amdGpuMax }}
+{{ toYaml .Values.clusterAutoscaler.gpus | indent 6 }}
+    {{- end }}
   scaleDown:
-    enabled: {{ .Values.clusterAutoscaler.scaleDownEnabled }}
-    delayAfterAdd: {{ .Values.clusterAutoscaler.delayAfterAdd | quote }}
-    delayAfterDelete: {{ .Values.clusterAutoscaler.delayAfterDelete | quote }}
-    delayAfterFailure: {{ .Values.clusterAutoscaler.delayAfterFailure | quote }}
-    unneededTime: {{ .Values.clusterAutoscaler.unneededTime | quote }}
-    utilizationThreshold: {{ .Values.clusterAutoscaler.utilizationThreshold | quote }}
+    enabled: {{ .Values.clusterAutoscaler.scaleDown.enabled }}
+    delayAfterAdd: {{ .Values.clusterAutoscaler.scaleDown.delayAfterAdd }}
+    delayAfterDelete: {{ .Values.clusterAutoscaler.scaleDown.delayAfterDelete }}
+    delayAfterFailure: {{ .Values.clusterAutoscaler.scaleDown.delayAfterFailure }}
+    unneededTime: {{ .Values.clusterAutoscaler.scaleDown.unneededTime }}
+    utilizationThreshold: {{ .Values.clusterAutoscaler.scaleDown.utilizationThreshold | quote }}
   skipNodesWithLocalStorage: false
+{{- end }}
+{{- end }}

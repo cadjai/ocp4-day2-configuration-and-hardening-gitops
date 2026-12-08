@@ -1,0 +1,14 @@
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- range .Values.banners }}
+---
+apiVersion: console.openshift.io/v1
+kind: ConsoleNotification
+metadata:
+  name: {{ .name | quote }}
+spec:
+  backgroundColor: {{ .backgroundColor | quote }}
+  color: {{ .color | quote }}
+  location: {{ .location | quote }}
+  text: {{ .text | quote }}
+{{- end }}
+{{- end }}
