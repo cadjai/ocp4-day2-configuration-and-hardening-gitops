@@ -1,4 +1,4 @@
-{{- if eq (include "day1.enabled" .) "true" }}
+{{- if eq (include "day2.enabled" .) "true" }}
 {{- if .Values.namespace.create }}
 apiVersion: v1
 kind: Namespace

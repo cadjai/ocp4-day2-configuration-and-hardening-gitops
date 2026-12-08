@@ -1,4 +1,4 @@
-{{- if eq (include "day3.enabled" .) "true" }}
+{{- if eq (include "day2.enabled" .) "true" }}
 {{- range .Values.scanSettingBindings }}
 ---
 apiVersion: compliance.openshift.io/v1alpha1

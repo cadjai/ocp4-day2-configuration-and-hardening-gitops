@@ -1,9 +1,3 @@
 enabled: true
-cluster:
-  infraId: "cluster-abcde"
-  region: "us-east-1"
-  amiId: "ami-0123456789abcdef0"
-  securityGroup: "cluster-abcde-worker-sg"
-  iamInstanceProfile: "cluster-abcde-worker-profile"
 enableClusterAutoscaler: true
 specialNodes: []

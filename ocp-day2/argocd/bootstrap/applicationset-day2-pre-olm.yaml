@@ -20,6 +20,9 @@ spec:
           - chart: disconnected-olm
             namespace: openshift-marketplace
             wave: "2"
+          - chart: custom-certificates
+            namespace: openshift-config
+            wave: "3"
           - chart: infra-and-odf-nodes
             namespace: openshift-machine-api
             wave: "4"
@@ -33,8 +36,8 @@ spec:
       project: default
       source:
         repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git
-        targetRevision: helm-charts 
-        path: "charts/{{ .chart }}"
+        targetRevision: helm-charts
+        path: "ocp-day2/charts/{{ .chart }}"
         helm:
           valueFiles:
             - ../../ocp-day2-cluster-configuration/values.yaml

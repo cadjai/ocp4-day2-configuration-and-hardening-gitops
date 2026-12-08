@@ -1,7 +1,5 @@
 {{- if eq (include "day2.enabled" .) "true" }}
 {{- if .Values.logging.enabled }}
-{{- $infraLabel := include "day2.infraLabel" . -}}
-{{- $infraTaint := include "day2.infraTaintValue" . -}}
 apiVersion: logging.openshift.io/v1
 kind: ClusterLogging
 metadata:
@@ -9,28 +7,11 @@ metadata:
   namespace: {{ .Values.logging.namespace }}
 spec:
   collection:
-    tolerations:
-      - effect: NoSchedule
-        key: node-role.kubernetes.io/master
-      - effect: NoSchedule
-        key: node.ocs.openshift.io/storage
-        value: "true"
-      - effect: NoSchedule
-        key: {{ $infraLabel }}
-        value: {{ $infraTaint | quote }}
-      - effect: NoExecute
-        key: {{ $infraLabel }}
-        value: {{ $infraTaint | quote }}
     type: vector
   logStore:
     lokistack:
       name: {{ .Values.logging.lokiStackInstance }}
     type: lokistack
   managementState: Managed
-  visualization:
-    ocpConsole:
-      logsLimit: 1000
-      timeout: 600s
-    type: ocp-console
 {{- end }}
 {{- end }}

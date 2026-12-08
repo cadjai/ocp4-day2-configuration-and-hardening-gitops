@@ -1,19 +1,16 @@
 enabled: false
 clusterName: "cluster-abcde"
 awsRegion: "us-east-1"
-
 awsSecretsManager:
   enabled: true
   secretNamePrefix: "example-org"
   awsCredentialsSecretName: "aws-creds"
   awsCredentialsNamespace: "kube-system"
-
 odfS3:
   enabled: false
   bucketName: "example-bootstrap-creds"
   objectKey: "cluster-abcde/creds.json"
   endpointUrl: "https://s3.openshift-storage.svc"
-
 sourceSecretName: "bootstrap-raw-assets"
 namespace: "example-infra"
 image: "registry.redhat.io/openshift4/ose-cli:latest"

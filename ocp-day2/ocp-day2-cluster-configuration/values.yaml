@@ -1,4 +1,4 @@
-# Global values shared across all Day-2 subcharts
+# Global values shared across all Day-1, Day-2, and Day-3 subcharts
 global:
   clusterName: "cluster-abcde"
   clusterBaseDomain: "example.com"
@@ -12,11 +12,11 @@ global:
 
 iac-serviceaccount:
   enabled: true
-  # Sync wave: -2 | Default namespace: platform-infra 
+  # Sync wave: -2 | Default namespace: example-infra
 
 stash-bootstrap-creds:
-  enabled: true
-  # Sync wave: -1 | Default namespace: default 
+  enabled: false
+  # Sync wave: -1 | Default namespace: example-infra
 
 htpasswd:
   enabled: true
@@ -32,7 +32,7 @@ disconnected-olm:
 
 custom-certificates:
   enabled: true
-  # Sync wave: 3 | Default namespace: openshift-config 
+  # Sync wave: 3 | Default namespace: openshift-config
 
 infra-and-odf-nodes:
   enabled: true
@@ -133,3 +133,31 @@ misc-configs:
 join-management-hub:
   enabled: true
   # Sync wave: 32 | Default namespace: open-cluster-management-agent
+
+etcd-encryption:
+  enabled: true
+  # Sync wave: 40 | Default namespace: openshift-config
+
+audit-log-policy:
+  enabled: true
+  # Sync wave: 41 | Default namespace: openshift-config
+
+compliance-remediation:
+  enabled: true
+  # Sync wave: 42 | Default namespace: openshift-compliance
+
+auditd-rules:
+  enabled: true
+  # Sync wave: 43 | Default namespace: openshift-machine-config-operator
+
+allowed-registries:
+  enabled: true
+  # Sync wave: 44 | Default namespace: openshift-config
+
+file-integrity-aide:
+  enabled: true
+  # Sync wave: 45 | Default namespace: openshift-file-integrity
+
+remove-kubeadmin:
+  enabled: false
+  # Sync wave: 46 | Default namespace: kube-system

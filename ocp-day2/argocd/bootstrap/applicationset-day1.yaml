@@ -26,9 +26,9 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git 
-        targetRevision: helm-charts 
-        path: "charts/{{ .chart }}"
+        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git
+        targetRevision: helm-charts
+        path: "ocp-day2/charts/{{ .chart }}"
         helm:
           valueFiles:
             - ../../ocp-day2-cluster-configuration/values.yaml

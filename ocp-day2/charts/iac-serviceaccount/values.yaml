@@ -1,16 +1,13 @@
 enabled: true
 clusterName: "cluster-abcde"
 awsRegion: "us-east-1"
-
 namespace:
   name: "example-infra"
   create: true
   displayName: "Example Infrastructure"
   description: "Namespace for IaC automation service accounts"
-
 serviceAccount:
   name: "example-infra-sa"
-
 exportJob:
   enabled: false
   image: "registry.redhat.io/openshift4/ose-cli:latest"

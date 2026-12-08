@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git
-    targetRevision: helm-charts 
+    targetRevision: helm-charts
     path: ocp-day2/argocd/bootstrap
   destination:
     server: https://kubernetes.default.svc

@@ -16,10 +16,6 @@ spec:
     memory:
       min: {{ .Values.clusterAutoscaler.memory.min }}
       max: {{ .Values.clusterAutoscaler.memory.max }}
-    {{- if .Values.clusterAutoscaler.gpus }}
-    gpus:
-{{ toYaml .Values.clusterAutoscaler.gpus | indent 6 }}
-    {{- end }}
   scaleDown:
     enabled: {{ .Values.clusterAutoscaler.scaleDown.enabled }}
     delayAfterAdd: {{ .Values.clusterAutoscaler.scaleDown.delayAfterAdd }}

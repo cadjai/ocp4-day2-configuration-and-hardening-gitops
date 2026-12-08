@@ -1,6 +1,6 @@
-{{- if eq (include "day1.enabled" .) "true" }}
-{{- $clusterName := include "day1.clusterName" . -}}
-{{- $region := include "day1.awsRegion" . -}}
+{{- if eq (include "day2.enabled" .) "true" }}
+{{- $clusterName := include "day2.clusterName" . -}}
+{{- $region := include "day2.awsRegion" . -}}
 apiVersion: batch/v1
 kind: Job
 metadata:

@@ -1,27 +1,23 @@
 enabled: true
 clusterBaseDomain: "example.com"
-
 caBundle:
   enabled: true
   name: "user-ca-bundle"
   namespace: "openshift-config"
   injectTrustedCaBundle: false
   caCert: ""
-
 proxy:
   patchTrustedCA: true
-
 ingress:
   enabled: true
   secretName: "ingress-secret"
   namespace: "openshift-ingress"
   tlsCert: ""
   tlsKey: ""
-
 apiServer:
   enabled: true
   secretName: "api-secret"
   namespace: "openshift-config"
-  fqdn: "" # Defaults to api.<clusterBaseDomain> if empty
+  fqdn: ""
   tlsCert: ""
   tlsKey: ""

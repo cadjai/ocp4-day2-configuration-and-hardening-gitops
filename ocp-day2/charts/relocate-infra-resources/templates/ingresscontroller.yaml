@@ -17,8 +17,5 @@ spec:
       - effect: NoSchedule
         key: {{ $infraLabel }}
         value: {{ $infraTaint | quote }}
-      - effect: NoExecute
-        key: {{ $infraLabel }}
-        value: {{ $infraTaint | quote }}
 {{- end }}
 {{- end }}

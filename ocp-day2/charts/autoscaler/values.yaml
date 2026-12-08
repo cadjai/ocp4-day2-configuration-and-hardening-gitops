@@ -9,13 +9,6 @@ clusterAutoscaler:
   memory:
     min: 4
     max: 3072
-  gpus:
-    - type: nvidia.com/gpu
-      min: 0
-      max: 16
-    - type: amd.com/gpu
-      min: 0
-      max: 4
   scaleDown:
     enabled: true
     delayAfterAdd: 10m

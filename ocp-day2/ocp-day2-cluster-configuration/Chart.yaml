@@ -1,10 +1,18 @@
 apiVersion: v2
 name: ocp-day2-cluster-configuration
-description: OpenShift Day-2 cluster configuration chart aggregating all Day-2 subcharts
+description: OpenShift Day-1, Day-2, and Day-3 cluster configuration chart aggregating all subcharts
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
 dependencies:
+  - name: iac-serviceaccount
+    version: "0.1.0"
+    repository: "file://../charts/iac-serviceaccount"
+    condition: iac-serviceaccount.enabled
+  - name: stash-bootstrap-creds
+    version: "0.1.0"
+    repository: "file://../charts/stash-bootstrap-creds"
+    condition: stash-bootstrap-creds.enabled
   - name: htpasswd
     version: "0.1.0"
     repository: "file://../charts/htpasswd"
@@ -17,6 +25,10 @@ dependencies:
     version: "0.1.0"
     repository: "file://../charts/disconnected-olm"
     condition: disconnected-olm.enabled
+  - name: custom-certificates
+    version: "0.1.0"
+    repository: "file://../charts/custom-certificates"
+    condition: custom-certificates.enabled
   - name: infra-and-odf-nodes
     version: "0.1.0"
     repository: "file://../charts/infra-and-odf-nodes"
@@ -117,3 +129,31 @@ dependencies:
     version: "0.1.0"
     repository: "file://../charts/join-management-hub"
     condition: join-management-hub.enabled
+  - name: etcd-encryption
+    version: "0.1.0"
+    repository: "file://../charts/etcd-encryption"
+    condition: etcd-encryption.enabled
+  - name: audit-log-policy
+    version: "0.1.0"
+    repository: "file://../charts/audit-log-policy"
+    condition: audit-log-policy.enabled
+  - name: compliance-remediation
+    version: "0.1.0"
+    repository: "file://../charts/compliance-remediation"
+    condition: compliance-remediation.enabled
+  - name: auditd-rules
+    version: "0.1.0"
+    repository: "file://../charts/auditd-rules"
+    condition: auditd-rules.enabled
+  - name: allowed-registries
+    version: "0.1.0"
+    repository: "file://../charts/allowed-registries"
+    condition: allowed-registries.enabled
+  - name: file-integrity-aide
+    version: "0.1.0"
+    repository: "file://../charts/file-integrity-aide"
+    condition: file-integrity-aide.enabled
+  - name: remove-kubeadmin
+    version: "0.1.0"
+    repository: "file://../charts/remove-kubeadmin"
+    condition: remove-kubeadmin.enabled

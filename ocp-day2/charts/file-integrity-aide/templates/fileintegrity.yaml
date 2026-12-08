@@ -1,4 +1,4 @@
-{{- if eq (include "day3.enabled" .) "true" }}
+{{- if eq (include "day2.enabled" .) "true" }}
 apiVersion: fileintegrity.openshift.io/v1alpha1
 kind: FileIntegrity
 metadata:
