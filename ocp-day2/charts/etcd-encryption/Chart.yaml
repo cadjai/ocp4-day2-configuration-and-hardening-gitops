@@ -1,0 +1,6 @@
+apiVersion: v2
+name: etcd-encryption
+description: Configure etcd encryption on APIServer cluster resource
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

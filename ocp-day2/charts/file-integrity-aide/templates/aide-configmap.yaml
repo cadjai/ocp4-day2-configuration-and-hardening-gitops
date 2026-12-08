@@ -1,0 +1,12 @@
+{{- if eq (include "day3.enabled" .) "true" }}
+{{- if and .Values.aideConfigMap.create .Values.aideConfigMap.aideConf }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.aideConfigMap.name }}
+  namespace: {{ .Values.namespace }}
+data:
+  aide.conf: |
+{{ .Values.aideConfigMap.aideConf | indent 4 }}
+{{- end }}
+{{- end }}

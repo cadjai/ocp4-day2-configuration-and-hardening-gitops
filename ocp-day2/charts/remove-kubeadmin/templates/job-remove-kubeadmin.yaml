@@ -1,0 +1,28 @@
+{{- if eq (include "day3.enabled" .) "true" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: remove-kubeadmin-secret
+  namespace: {{ .Values.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  template:
+    spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      restartPolicy: Never
+      containers:
+        - name: remove-kubeadmin
+          image: {{ .Values.image }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              ADMINS=$(oc get clusterrolebindings -o jsonpath='{range .items[?(@.roleRef.name=="cluster-admin")]}{.subjects[*].name}{"\n"}{end}' | tr ' ' '\n' | grep -vE '^(system:|)$' || true)
+              if [ -n "$ADMINS" ]; then
+                oc delete secret kubeadmin -n {{ .Values.namespace }} --ignore-not-found=true
+              else
+                echo "No non-system cluster-admin found; keeping kubeadmin secret."
+              fi
+{{- end }}

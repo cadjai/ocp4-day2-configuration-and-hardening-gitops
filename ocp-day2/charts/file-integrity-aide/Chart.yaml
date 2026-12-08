@@ -1,6 +1,6 @@
 apiVersion: v2
 name: file-integrity-aide
-description: FileIntegrity + aide ConfigMap from example-cluster node-fileintegrity-cr.yaml
+description: Configure FileIntegrity AIDE CR and custom AIDE ConfigMap
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

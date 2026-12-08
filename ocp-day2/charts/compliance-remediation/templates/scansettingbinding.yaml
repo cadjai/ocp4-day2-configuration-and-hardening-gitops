@@ -1,0 +1,18 @@
+{{- if eq (include "day3.enabled" .) "true" }}
+{{- range .Values.scanSettingBindings }}
+---
+apiVersion: compliance.openshift.io/v1alpha1
+kind: ScanSettingBinding
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Values.namespace }}
+profiles:
+  - name: {{ .profileName }}
+    kind: {{ .profileKind | default "TailoredProfile" }}
+    apiGroup: compliance.openshift.io/v1alpha1
+settingsRef:
+  name: {{ $.Values.scanSetting.name }}
+  kind: ScanSetting
+  apiGroup: compliance.openshift.io/v1alpha1
+{{- end }}
+{{- end }}

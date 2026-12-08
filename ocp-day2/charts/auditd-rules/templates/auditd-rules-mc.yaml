@@ -1,0 +1,26 @@
+{{- if eq (include "day3.enabled" .) "true" }}
+{{- if .Values.rulesContent }}
+{{- range $role := .Values.nodeRoles }}
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: {{ $role }}
+  name: 75-{{ $role }}-auditd-rules
+spec:
+  config:
+    ignition:
+      version: {{ $.Values.ignitionVersion | quote }}
+    storage:
+      files:
+        - contents:
+            source: data:text/plain;charset=utf-8;base64,{{ $.Values.rulesContent | b64enc }}
+            verification: {}
+          filesystem: root
+          mode: 416
+          overwrite: true
+          path: {{ $.Values.rulesPath }}
+{{- end }}
+{{- end }}
+{{- end }}

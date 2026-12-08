@@ -1,0 +1,71 @@
+{{- if eq (include "day3.enabled" .) "true" }}
+{{- if .Values.remediateJob.enabled }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.remediateJob.serviceAccountName }}
+  namespace: {{ .Values.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "-1"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: compliance-remediator-role
+  namespace: {{ .Values.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "-1"
+rules:
+  - apiGroups: ["compliance.openshift.io"]
+    resources: ["complianceremediations", "compliancescans", "scansettings"]
+    verbs: ["get", "list", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: compliance-remediator-rb
+  namespace: {{ .Values.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "-1"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: compliance-remediator-role
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.remediateJob.serviceAccountName }}
+    namespace: {{ .Values.namespace }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: apply-compliance-remediations
+  namespace: {{ .Values.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  template:
+    spec:
+      serviceAccountName: {{ .Values.remediateJob.serviceAccountName }}
+      restartPolicy: Never
+      containers:
+        - name: remediate
+          image: {{ .Values.remediateJob.image }}
+          command:
+            - /bin/bash
+            - -c
+            - |
+              for rem in $(oc get complianceremediations.compliance.openshift.io -n {{ .Values.namespace }} --no-headers | awk '{print $1}'); do
+                oc patch complianceremediations.compliance.openshift.io "$rem" -n {{ .Values.namespace }} --type merge -p '{"spec":{"apply":true}}' || true
+              done
+              {{- if .Values.remediateJob.rescan }}
+              for scan in $(oc get compliancescans.compliance.openshift.io -n {{ .Values.namespace }} --no-headers | awk '{print $1}'); do
+                oc annotate --overwrite compliancescans.compliance.openshift.io "$scan" 'compliance.openshift.io/rescan=' -n {{ .Values.namespace }} || true
+              done
+              {{- end }}
+{{- end }}
+{{- end }}

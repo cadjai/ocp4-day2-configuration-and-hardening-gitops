@@ -1,41 +1,10 @@
-aideConf: '# Replace with platform aide.conf content
-
-  @@define DBDIR /var/lib/aide
-
-  '
-aideConfigKey: aide.conf
-aideConfigMap: platform-aide-cm
-createAideConfigMap: true
 enabled: true
-global:
-  image_repo: registry.example.invalid
-  scenario: &id001
-    addAideConfigMap: true
-    auditLogProfile: WriteRequestBodies
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureFileIntegrityAide: true
-    configureStsComponents: false
-    copyToS3: true
-    deployInfraNodes: true
-    deployOdfNodes: true
-    enableAutoRemediate: true
-    etcdEncryption: aesgcm
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    ocpReleaseVersion: 4.x.y
-    remediateComplianceScan: false
-    removeKubeadmin: false
-    runOperatorsOnInfra: true
-    skipBootstrapArtifacts: false
-    useStsCreds: false
-gracePeriod: 20
-image_repo: registry.example.invalid
-initialDelay: 60
-maxBackups: 5
-name: node-fileintegrity
-nameOverride: ''
 namespace: openshift-file-integrity
-scenario: *id001
-syncWave: '23'
+name: worker-fileintegrity
+nodeSelector:
+  node-role.kubernetes.io/worker: ""
+tolerations: []
+aideConfigMap:
+  create: false
+  name: aide-cm
+  aideConf: ""

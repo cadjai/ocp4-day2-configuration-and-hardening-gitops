@@ -10,6 +10,14 @@ global:
     enabled: false
     hostFqdn: "registry.example.com"
 
+iac-serviceaccount:
+  enabled: true
+  # Sync wave: -2 | Default namespace: platform-infra 
+
+stash-bootstrap-creds:
+  enabled: true
+  # Sync wave: -1 | Default namespace: default 
+
 htpasswd:
   enabled: true
   # Sync wave: 0 | Default namespace: openshift-config
@@ -21,6 +29,10 @@ cluster-admins:
 disconnected-olm:
   enabled: true
   # Sync wave: 2 | Default namespace: openshift-marketplace
+
+custom-certificates:
+  enabled: true
+  # Sync wave: 3 | Default namespace: openshift-config 
 
 infra-and-odf-nodes:
   enabled: true

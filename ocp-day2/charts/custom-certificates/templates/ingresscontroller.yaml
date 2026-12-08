@@ -1,15 +1,12 @@
+{{- if eq (include "day2.enabled" .) "true" }}
 {{- if .Values.ingress.enabled }}
 apiVersion: operator.openshift.io/v1
 kind: IngressController
 metadata:
-  name: {{ .Values.ingress.ingressControllerName | quote }}
-  namespace: {{ .Values.ingress.ingressControllerNamespace | quote }}
-  labels:
-    {{- include "chart.labels" . | nindent 4 }}
-  annotations:
-    {{- include "chart.syncWave" . | nindent 4 }}
-    {{- include "chart.ssa" . | nindent 4 }}
+  name: default
+  namespace: openshift-ingress-operator
 spec:
   defaultCertificate:
-    name: {{ .Values.ingress.secretName | quote }}
+    name: {{ .Values.ingress.secretName }}
+{{- end }}
 {{- end }}

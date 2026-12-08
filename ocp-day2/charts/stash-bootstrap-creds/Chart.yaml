@@ -1,0 +1,6 @@
+apiVersion: v2
+name: stash-bootstrap-creds
+description: Stash OpenShift bootstrap and STS/OIDC credentials to AWS Secrets Manager or ODF S3
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

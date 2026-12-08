@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ocp-day3-hardening
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "40"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - chart: etcd-encryption
+            namespace: openshift-config
+            wave: "40"
+          - chart: audit-log-policy
+            namespace: openshift-config
+            wave: "41"
+          - chart: compliance-remediation
+            namespace: openshift-compliance
+            wave: "42"
+          - chart: auditd-rules
+            namespace: openshift-machine-config-operator
+            wave: "43"
+          - chart: allowed-registries
+            namespace: openshift-config
+            wave: "44"
+          - chart: file-integrity-aide
+            namespace: openshift-file-integrity
+            wave: "45"
+          - chart: remove-kubeadmin
+            namespace: kube-system
+            wave: "46"
+  template:
+    metadata:
+      name: "day3-{{ .chart }}"
+      namespace: openshift-gitops
+      annotations:
+        argocd.argoproj.io/sync-wave: "{{ .wave }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git 
+        targetRevision: helm-charts
+        path: "charts/{{ .chart }}"
+        helm:
+          valueFiles:
+            - ../../ocp-day2-cluster-configuration/values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

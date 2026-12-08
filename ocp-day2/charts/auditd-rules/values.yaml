@@ -1,35 +1,10 @@
-auditdRulesB64: IyBSdWxlcyBmb3IgVi0yNTc1ODAKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iMzIgLVMgaW5pdF9tb2R1bGUsZmluaXRfbW9kdWxlIC1GIGtleT1tb2R1bGUtbG9hZAotYSBhbHdheXMsZXhpdCAtRiBhcmNoPWI2NCAtUyBpbml0X21vZHVsZSxmaW5pdF9tb2R1bGUgLUYga2V5PW1vZHVsZS1sb2FkCi1hIGFsd2F5cyxleGl0IC1GIGFyY2g9YjMyIC1TIGRlbGV0ZV9tb2R1bGUgLUYga2V5PW1vZHVsZS11bmxvYWQKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iNjQgLVMgZGVsZXRlX21vZHVsZSAtRiBrZXk9bW9kdWxlLXVubG9hZAoKIyBSdWxlIGZvciBWLTI1NzU3NgotYSBhbHdheXMsZXhpdCAtRiBwYXRoPS91c3Ivc2Jpbi9yZXN0b3JlY29uIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXByaXZpbGVnZWQKCiMgUnVsZXMgZm9yIFYtMjU3NTE4L1YtMjU3NTc1Ci1hIGFsd2F5cyxleGl0IC1GIGFyY2g9YjMyIC1TIG9wZW4sY3JlYXQsdHJ1bmNhdGUsZnRydW5jYXRlLG9wZW5hdCxvcGVuX2J5X2hhbmRsZV9hdCAtRiBleGl0PS1FQUNDRVMgLUYgYXVpZD49MTAwMCAtRiBhdWlkIT11bnNldCAtRiBrZXk9dW5zdWNjZXNzZnVsLWFjY2VzcwotYSBhbHdheXMsZXhpdCAtRiBhcmNoPWI2NCAtUyBvcGVuLGNyZWF0LHRydW5jYXRlLGZ0cnVuY2F0ZSxvcGVuYXQsb3Blbl9ieV9oYW5kbGVfYXQgLUYgZXhpdD0tRUFDQ0VTIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXVuc3VjY2Vzc2Z1bC1hY2Nlc3MKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iMzIgLVMgb3BlbixjcmVhdCx0cnVuY2F0ZSxmdHJ1bmNhdGUsb3BlbmF0LG9wZW5fYnlfaGFuZGxlX2F0IC1GIGV4aXQ9LUVQRVJNIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXVuc3VjY2Vzc2Z1bC1hY2Nlc3MKLWEgYWx3YXlzLGV4aXQgLUYgYXJjaD1iNjQgLVMgb3BlbixjcmVhdCx0cnVuY2F0ZSxmdHJ1bmNhdGUsb3BlbmF0LG9wZW5fYnlfaGFuZGxlX2F0IC1GIGV4aXQ9LUVQRVJNIC1GIGF1aWQ+PTEwMDAgLUYgYXVpZCE9dW5zZXQgLUYga2V5PXVuc3VjY2Vzc2Z1bC1hY2Nlc3M=
 enabled: true
-fipsEnabled: true
-global:
-  image_repo: registry.example.invalid
-  scenario: &id001
-    addAideConfigMap: true
-    auditLogProfile: WriteRequestBodies
-    baseDomain: example.invalid
-    clusterName: example-cluster
-    configureFileIntegrityAide: true
-    configureStsComponents: false
-    copyToS3: true
-    deployInfraNodes: true
-    deployOdfNodes: true
-    enableAutoRemediate: true
-    etcdEncryption: aesgcm
-    imageRepo: registry.example.invalid
-    infraLabel: infra
-    infraTaintValue: reserved
-    ocpReleaseVersion: 4.x.y
-    remediateComplianceScan: false
-    removeKubeadmin: false
-    runOperatorsOnInfra: true
-    skipBootstrapArtifacts: false
-    useStsCreds: false
-ignitionConfigVersion: 3.2.0
-image_repo: registry.example.invalid
-nameOverride: ''
 nodeRoles:
-- master
-- worker
-- infra
-scenario: *id001
-syncWave: '22'
+  - master
+  - worker
+ignitionVersion: "3.2.0"
+rulesPath: /etc/audit/rules.d/75-auditd.rules
+rulesContent: |
+  -w /etc/passwd -p wa -k identity
+  -w /etc/group -p wa -k identity
+  -w /etc/shadow -p wa -k identity

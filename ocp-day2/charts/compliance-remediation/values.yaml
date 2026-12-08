@@ -1,0 +1,31 @@
+enabled: true
+namespace: openshift-compliance
+defaultStorageClass: gp3-csi
+
+scanSetting:
+  name: default-auto-apply
+  schedule: "0 1 * * *"
+  rawResultStorageSize: 2Gi
+  rotation: 3
+  autoApplyRemediations: true
+  autoUpdateRemediations: true
+  roles:
+    - master
+    - worker
+
+tailoredProfiles: []
+  # - name: disa-stig-rhcos4
+  #   extends: rhcos4-stig
+  #   title: Custom RHCOS4 DISA STIG
+  #   description: Tailored RHCOS4 STIG profile
+
+scanSettingBindings: []
+  # - name: disa-stig-binding
+  #   profileName: disa-stig-rhcos4
+  #   profileKind: TailoredProfile
+
+remediateJob:
+  enabled: false
+  image: registry.redhat.io/openshift4/ose-cli:latest
+  serviceAccountName: compliance-remediator-sa
+  rescan: true

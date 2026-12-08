@@ -1,50 +1,27 @@
-# Optional — enable via umbrella (--set custom-certificates.enabled=true) or install this chart standalone.
 enabled: true
-nameOverride: ''
-syncWave: '9'
+clusterBaseDomain: "example.com"
 
-scenario:
-  clusterName: example-cluster
-  baseDomain: example.invalid
+caBundle:
+  enabled: true
+  name: "user-ca-bundle"
+  namespace: "openshift-config"
+  injectTrustedCaBundle: false
+  caCert: ""
 
-global:
-  scenario: {}
-  image_repo: registry.example.invalid
+proxy:
+  patchTrustedCA: true
 
-# Ingress default certificate (openshift-ingress + IngressController)
 ingress:
   enabled: true
-  secretName: ingress-secret
-  namespace: openshift-ingress
-  ingressControllerName: default
-  ingressControllerNamespace: openshift-ingress-operator
-  # Prefer an externally managed secret; set createSecret=true only when supplying tls below.
-  createSecret: false
-  tls:
-    # PEM (not base64). Leave empty in Git; inject via sealed-secret / ExternalSecrets / --set-file.
-    crt: ''
-    key: ''
+  secretName: "ingress-secret"
+  namespace: "openshift-ingress"
+  tlsCert: ""
+  tlsKey: ""
 
-# API serving certificate (openshift-config + APIServer namedCertificates)
-api:
+apiServer:
   enabled: true
-  secretName: api-secret
-  namespace: openshift-config
-  # api.<clusterName>.<baseDomain> when empty
-  apiFQDN: ''
-  createSecret: false
-  tls:
-    crt: ''
-    key: ''
-  # When false, only the TLS Secret is managed; namedCertificates must be set elsewhere (e.g. apiserver chart).
-  manageAPIServer: true
-
-# Proxy cluster trustedCA + optional inject-trusted-cabundle ConfigMap
-proxy:
-  enabled: true
-  trustedCAConfigMap: user-ca-bundle
-  # Create an empty inject-labeled ConfigMap (OpenShift fills ca-bundle.crt)
-  enableCAInjection: false
-  # Optionally seed ca-bundle.crt content (PEM). Ignored when enableCAInjection is true.
-  createTrustedCAConfigMap: false
-  caBundle: ''
+  secretName: "api-secret"
+  namespace: "openshift-config"
+  fqdn: "" # Defaults to api.<clusterBaseDomain> if empty
+  tlsCert: ""
+  tlsKey: ""

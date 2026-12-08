@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ocp-day1-charts
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - chart: iac-serviceaccount
+            namespace: example-infra
+            wave: "-2"
+          - chart: stash-bootstrap-creds
+            namespace: example-infra
+            wave: "-1"
+  template:
+    metadata:
+      name: "day1-{{ .chart }}"
+      namespace: openshift-gitops
+      annotations:
+        argocd.argoproj.io/sync-wave: "{{ .wave }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/cadjai/ocp4-day2-configuration-and-hardening-gitops.git 
+        targetRevision: helm-charts 
+        path: "charts/{{ .chart }}"
+        helm:
+          valueFiles:
+            - ../../ocp-day2-cluster-configuration/values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

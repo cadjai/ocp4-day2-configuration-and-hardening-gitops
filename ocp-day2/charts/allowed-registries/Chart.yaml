@@ -1,6 +1,6 @@
 apiVersion: v2
 name: allowed-registries
-description: Image/cluster allowed registries from example-cluster + fabric vars
+description: Configure cluster-wide allowed, blocked, and insecure container registries
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

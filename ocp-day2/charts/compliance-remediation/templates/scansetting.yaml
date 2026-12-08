@@ -1,0 +1,19 @@
+{{- if eq (include "day3.enabled" .) "true" }}
+{{- $sc := include "day3.defaultStorageClass" . -}}
+apiVersion: compliance.openshift.io/v1alpha1
+kind: ScanSetting
+metadata:
+  name: {{ .Values.scanSetting.name }}
+  namespace: {{ .Values.namespace }}
+autoApplyRemediations: {{ .Values.scanSetting.autoApplyRemediations }}
+autoUpdateRemediations: {{ .Values.scanSetting.autoUpdateRemediations }}
+schedule: {{ .Values.scanSetting.schedule | quote }}
+rawResultStorage:
+  size: {{ .Values.scanSetting.rawResultStorageSize }}
+  rotation: {{ .Values.scanSetting.rotation }}
+  storageClassName: {{ $sc }}
+roles:
+{{- range .Values.scanSetting.roles }}
+  - {{ . }}
+{{- end }}
+{{- end }}

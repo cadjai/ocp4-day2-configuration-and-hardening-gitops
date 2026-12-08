@@ -1,6 +1,6 @@
 apiVersion: v2
 name: iac-serviceaccount
-description: IAC SA + cluster-admin binding from vars/infra.yml
+description: Create IaC ServiceAccount, Namespace, cluster-admin ClusterRoleBinding, and optional kubeconfig export Job
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"

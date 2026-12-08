@@ -1,6 +1,6 @@
 apiVersion: v2
 name: remove-kubeadmin
-description: Remove kubeadmin secret (Job); default off
+description: Safely remove the default kubeadmin secret once another cluster-admin exists
 type: application
-version: 1.0.0
-appVersion: "4.22"
+version: 0.1.0
+appVersion: "1.0.0"
